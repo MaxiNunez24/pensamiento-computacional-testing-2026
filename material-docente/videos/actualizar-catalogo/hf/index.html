@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- Video para las alumnas que tienen su catálogo en su propio GitHub: cómo pasar su index.html al
+         catalogo.js compartido (y que la página ya no muestre un momento la versión vieja). La escena
+         es la animación de la clase (src/animaciones/catalogo-actualizar.js), grabada con el motor;
+         acá van la entrada, el cierre con el link y la música. armar.py pone los tiempos. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@700&display=block");
+
+        :root {
+            --fondo: #0b0d12;
+            --texto: #f3f0ff;
+            --suave: #a59ccc;
+            --cian: #22e3ff;
+            --verde: #39ff9c;
+            --amarillo: #ffe14d;
+            --titular: "Anton", sans-serif;
+            --mono: "JetBrains Mono", monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--fondo); }
+        #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; color: var(--texto); }
+        .escena { position: absolute; inset: 0; overflow: hidden; }
+        .fondo-neon { background: radial-gradient(circle at 50% 42%, #1a1240 0%, var(--fondo) 70%); }
+        .grilla {
+            position: absolute; inset: -200px;
+            background-image:
+                linear-gradient(rgba(34, 227, 255, 0.07) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(34, 227, 255, 0.07) 2px, transparent 2px);
+            background-size: 90px 90px;
+        }
+        .cian { color: var(--cian); }
+        .verde { color: var(--verde); }
+        .amarillo { color: var(--amarillo); }
+
+        .logo { position: absolute; left: 50%; top: 300px; width: 260px; margin-left: -130px; }
+        .logo img { width: 100%; border-radius: 24px; box-shadow: 0 0 60px rgba(34, 227, 255, 0.35); }
+        .pregunta {
+            position: absolute; left: 60px; right: 60px; top: 650px; text-align: center;
+            font-family: var(--titular); font-size: 112px; line-height: 1.02; text-transform: uppercase;
+            text-shadow: 0 0 30px rgba(34, 227, 255, 0.35);
+        }
+        .respuesta { position: absolute; left: 60px; right: 60px; top: 1290px; text-align: center; font-size: 54px; font-weight: 800; }
+        .respuesta small { display: block; margin-top: 18px; font-size: 40px; font-weight: 700; color: var(--suave); }
+
+        .clip-motor { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+        /* Los subtítulos del motor quedan chicos en un celular: se tapan (con el color de fondo de la escena)
+           y van los mismos, más grandes, con los tiempos del .srt que exporta el motor */
+        .tapa { position: absolute; left: 0; right: 0; top: 1675px; height: 245px; background: #11161e; }
+        .sub { position: absolute; left: 50px; right: 50px; top: 1680px; height: 230px; display: flex; align-items: center; justify-content: center;
+               text-align: center; font-size: 44px; font-weight: 700; line-height: 1.3; color: #f3f0ff; }
+
+        .fin-titulo { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-family: var(--titular); font-size: 140px; color: var(--verde); text-shadow: 0 0 40px rgba(57, 255, 156, 0.5); }
+        .fin-texto { position: absolute; left: 70px; right: 70px; top: 600px; text-align: center; font-size: 52px; font-weight: 800; line-height: 1.3; }
+        .link { position: absolute; left: 50px; right: 50px; top: 900px; padding: 34px 20px; text-align: center; font-family: var(--mono); font-size: 40px; color: var(--cian); border: 4px solid var(--cian); border-radius: 28px; box-shadow: 0 0 50px rgba(34, 227, 255, 0.3); }
+        .boton { position: absolute; left: 50%; top: 1130px; transform: translateX(-50%); white-space: nowrap; padding: 26px 46px; font-size: 46px; font-weight: 800; border-radius: 999px; background: #1a1533; border: 4px solid var(--cian); }
+        .nota { position: absolute; left: 70px; right: 70px; top: 1330px; text-align: center; font-size: 40px; font-weight: 700; color: var(--suave); line-height: 1.35; }
+    </style>
+</head>
+<body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="113.767" data-width="1080" data-height="1920">
+
+        <!-- 1 · La entrada: el problema -->
+        <div id="e1" class="escena fondo-neon clip" data-start="0" data-duration="4.2">
+            <div class="grilla" id="grilla1"></div>
+            <div class="logo" id="logo"><img src="assets/logo-cfp.png" alt="CFP N° 401 Ensenada · Laura Vicuña" /></div>
+            <div class="pregunta" id="pregunta">¿Tu catálogo muestra<br>un momento<br><span class="amarillo">la página vieja?</span></div>
+            <div class="respuesta" id="respuesta">Se arregla en un minuto<small>una sola vez · copiar y pegar</small></div>
+        </div>
+
+        <!-- 2 · El paso a paso: la animación de la clase, grabada con el motor -->
+        <video id="v-escena" class="clip-motor clip" src="assets/escena.mp4" data-start="4.0" data-duration="105.767" muted></video>
+        <div id="tapa" class="tapa clip" data-start="4.0" data-duration="105.767"></div>
+        <!-- SUBTITULOS: los pone armar.py -->
+        <div class="sub clip" data-start="4.400" data-duration="7.385">Al abrir tu catálogo, ¿se ve un momento la página vieja antes de tus productos? Esto lo arregla.</div>
+        <div class="sub clip" data-start="12.085" data-duration="8.230">Hay que cambiar una línea de tu index.html, una sola vez. El editor te lo deja armado: solo copiás y pegás.</div>
+        <div class="sub clip" data-start="20.565" data-duration="3.385">Entrá al editor con tu código, como siempre.</div>
+        <div class="sub clip" data-start="24.250" data-duration="8.000">Arriba te dice si tu página necesita el cambio. Abajo está tu index.html nuevo, ya armado con tus datos.</div>
+        <div class="sub clip" data-start="34.220" data-duration="4.615">Listo: tu index.html nuevo quedó copiado, como con Ctrl + C.</div>
+        <div class="sub clip" data-start="40.505" data-duration="5.231">Se abre tu index.html en GitHub. Si te lo pide, entrá con tu cuenta.</div>
+        <div class="sub clip" data-start="45.986" data-duration="8.385">Si GitHub te muestra el archivo pero no te deja escribir, es porque falta este paso: el lápiz es para editar.</div>
+        <div class="sub clip" data-start="54.671" data-duration="5.154">Ahora sí: aparecen los botones verdes y el código se puede cambiar.</div>
+        <div class="sub clip" data-start="61.495" data-duration="3.307">Ctrl + A elige todo el index.html de antes.</div>
+        <div class="sub clip" data-start="64.945" data-duration="7.384">Ctrl + V pega el nuevo: es el mismo que tenías, con una línea cambiada. No hay que tocarle nada.</div>
+        <div class="sub clip" data-start="73.999" data-duration="4.154">En GitHub, guardar un cambio se llama hacer un commit.</div>
+        <div class="sub clip" data-start="78.453" data-duration="8.769">El mensaje ya viene escrito. Si Copilot escribe otro, también sirve: no hace falta esperarlo. Tocá el botón verde.</div>
+        <div class="sub clip" data-start="87.522" data-duration="4.616">GitHub tarda un poquito en publicar tu página con el cambio.</div>
+        <div class="sub clip" data-start="95.608" data-duration="5.154">Si dice esto, ya está: tu página se abre directo con tus productos.</div>
+        <div class="sub clip" data-start="101.312" data-duration="5.846">Tus productos, fotos y colores no se tocan: siguen en el editor, como antes.</div>
+        <!-- /SUBTITULOS -->
+
+        <!-- 3 · El cierre: dónde se hace -->
+        <div id="e3" class="escena fondo-neon clip" data-start="109.767" data-duration="4.0">
+            <div class="grilla" id="grilla3"></div>
+            <div class="fin-titulo" id="fin-titulo">¡A hacerlo!</div>
+            <div class="fin-texto" id="fin-texto">Entrá al editor<br>con tu código</div>
+            <div class="link" id="link">cfp401-ensenada.github.io<br>/catalogos/editar</div>
+            <div class="boton" id="boton">🧑‍💻 Modo desarrollador</div>
+            <div class="nota" id="nota">Tus productos, fotos y colores<br><span class="verde">no se tocan</span></div>
+        </div>
+
+        <audio id="musica" src="assets/glitch-hop-the-mountain.mp3" data-start="0" data-duration="113.767" data-media-start="4" data-volume="0.45" data-fade-in="0.5" data-fade-out="2"></audio>
+    </div>
+
+    <script>
+        const tl = gsap.timeline({ paused: true });
+        // armar.py los pone: dónde empieza la escena del motor y cuánto dura
+        const INICIO = 4;
+        const ESCENA = 105.767;
+        const FIN = INICIO + ESCENA;
+
+        // ---- 1 · La entrada ----
+        tl.fromTo("#grilla1", { y: 0 }, { y: 90, duration: INICIO + 0.2, ease: "none" }, 0);
+        tl.fromTo("#logo", { scale: 0.5, opacity: 0, rotation: -6 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.45, ease: "back.out(2)" }, 0.1);
+        tl.fromTo("#pregunta", { scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power4.out" }, 0.5);
+        tl.fromTo("#respuesta", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 1.8);
+        tl.to(["#logo", "#pregunta", "#respuesta"], { y: -80, opacity: 0, duration: 0.25, ease: "power2.in", stagger: 0.04 }, INICIO - 0.3);
+
+        // ---- 3 · El cierre ----
+        tl.fromTo("#grilla3", { y: -90 }, { y: 0, duration: 4, ease: "none" }, FIN);
+        tl.fromTo("#fin-titulo", { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "power4.out" }, FIN + 0.05);
+        tl.fromTo("#fin-texto", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, FIN + 0.35);
+        tl.fromTo("#link", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.8)" }, FIN + 0.7);
+        tl.fromTo("#boton", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, FIN + 1.1);
+        tl.fromTo("#nota", { opacity: 0 }, { opacity: 1, duration: 0.3 }, FIN + 1.5);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+    </script>
+</body>
+</html>

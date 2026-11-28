@@ -98,6 +98,9 @@ registrar('catalogo-actualizar', function (disposicion) {
     // GitHub, editando index.html
     const github = {
         ghRuta: m(texto, { x: 40, y: 128, texto: 'catalogo / index.html  in main', tamano: 20, peso: 700, alineacion: 'inicio', ...oculto }),
+        // Antes de editar: GitHub muestra el archivo (Code / Blame) y el lápiz ✏️ arriba a la derecha
+        ghVista: m(texto, { x: 40, y: 190, texto: 'Code     Blame', tamano: 17, peso: 600, alineacion: 'inicio', ...oculto }),
+        ghLapiz: m(caja, { x: 572, y: 190, ancho: 60, alto: 48, radio: 8, texto: '✏️', tamano: 24, borde: 'borde', grosorBorde: 2, ...oculto }),
         ghCancelar: m(caja, { x: 318, y: 190, ancho: 196, alto: 48, radio: 8, texto: 'Cancel changes', tamano: 17, peso: 600, ...oculto }),
         ghCommit: m(caja, { x: 524, y: 190, ancho: 196, alto: 48, radio: 8, texto: 'Commit changes…', tamano: 17, peso: 600, relleno: VERDE_GH, borde: VERDE_GH, color: '#ffffff', ...oculto }),
         ghPestana: m(texto, { x: 40, y: 248, texto: 'Edit     Preview', tamano: 17, peso: 600, alineacion: 'inicio', ...oculto }),
@@ -154,7 +157,7 @@ registrar('catalogo-actualizar', function (disposicion) {
     const cambiar = (id, a) => ({ pieza: id, a, dur: 0 });
     const paso = (n, hacer) => [
         { pieza: ['paso', 'hacer'], a: { opacidad: 0 }, dur: 0.25 },
-        cambiar('paso', { texto: n ? `Paso ${n} de 6` : '¡Listo!' }),
+        cambiar('paso', { texto: n ? `Paso ${n} de 7` : '¡Listo!' }),
         cambiar('hacer', { texto: hacer }),
         { pieza: ['paso', 'hacer'], a: { opacidad: 1 }, dur: 0.4 },
     ];
@@ -202,21 +205,34 @@ registrar('catalogo-actualizar', function (disposicion) {
         { capitulo: '3. Abrir GitHub' },
         ...paso(3, 'Tocá Abrir index.html en GitHub'),
         ...tocar('dlgGithub', 448, 294),
-        { subtitulo: 'Se abre tu index.html en GitHub, listo para editar. Si te lo pide, entrá con tu cuenta.', en: '<' },
+        { subtitulo: 'Se abre tu index.html en GitHub. Si te lo pide, entrá con tu cuenta.', en: '<' },
         sacar([...ids(editor), ...ids(panel)], 0.4),
-        cambiar('url', { texto: '🔒 github.com/tu-usuario/catalogo/edit/main/index.html' }),
-        ver(['ghRuta', 'ghCancelar', 'ghCommit', 'ghPestana', 'ghCodigoFondo', 'ghCodigo', 'ghVersion'], 0.5),
+        cambiar('url', { texto: '🔒 github.com/tu-usuario/catalogo/blob/main/index.html' }),
+        ver(['ghRuta', 'ghVista', 'ghLapiz', 'ghCodigoFondo', 'ghCodigo'], 0.5),
         { espera: 'subtitulo' },
 
-        // ======== 4. Pegar ========
-        { capitulo: '4. Pegar' },
-        ...paso(4, 'Hacé clic en el código y apretá Ctrl + A'),
+        // ======== 4. El lápiz ========
+        { capitulo: '4. El lápiz' },
+        ...paso(4, 'Tocá el lápiz ✏️ de arriba a la derecha'),
+        { subtitulo: 'Si GitHub te muestra el archivo pero no te deja escribir, es porque falta este paso: el lápiz es para editar.', en: '<' },
+        { pieza: 'ghLapiz', a: { resaltado: 1, escala: 1.15 }, dur: 0.3 },
+        { pieza: 'ghLapiz', a: { resaltado: 0, escala: 1 }, dur: 0.3, en: '+0.6' },
+        ...tocar('ghLapiz', 572, 190),
+        sacar(['ghVista', 'ghLapiz'], 0.25),
+        cambiar('url', { texto: '🔒 github.com/tu-usuario/catalogo/edit/main/index.html' }),
+        ver(['ghCancelar', 'ghCommit', 'ghPestana', 'ghVersion'], 0.4),
+        ...leer('Ahora sí: aparecen los botones verdes y el código se puede cambiar.'),
+        { espera: 'subtitulo' },
+
+        // ======== 5. Pegar ========
+        { capitulo: '5. Pegar' },
+        ...paso(5, 'Hacé clic en el código y apretá Ctrl + A'),
         ...tocar('ghCodigoFondo', 360, 640),
         { subtitulo: 'Ctrl + A elige todo el index.html de antes.', en: '<' },
         ver(['teclaCtrl', 'teclaMas', 'teclaLetra'], 0.3),
         { pieza: 'ghSeleccion', a: { opacidad: 0.4 }, dur: 0.35, en: '+0.3' },
         { espera: 1.4 },
-        ...paso(4, 'Apretá Ctrl + V: el nuevo queda encima del viejo'),
+        ...paso(5, 'Apretá Ctrl + V: el nuevo queda encima del viejo'),
         cambiar('teclaLetra', { texto: 'V' }),
         { pieza: 'teclaLetra', a: { escala: 1.12 }, dur: 0.15 },
         { pieza: 'teclaLetra', a: { escala: 1 }, dur: 0.2 },
@@ -228,9 +244,9 @@ registrar('catalogo-actualizar', function (disposicion) {
         sacar(['teclaCtrl', 'teclaMas', 'teclaLetra'], 0.4, '<'),
         { espera: 'subtitulo' },
 
-        // ======== 5. Guardar ========
-        { capitulo: '5. Commit' },
-        ...paso(5, 'Tocá Commit changes… y otra vez Commit changes'),
+        // ======== 6. Guardar ========
+        { capitulo: '6. Commit' },
+        ...paso(6, 'Tocá Commit changes… y otra vez Commit changes'),
         ...tocar('ghCommit', 524, 190),
         { subtitulo: 'En GitHub, guardar un cambio se llama hacer un commit.', en: '<' },
         { pieza: 'cmVelo', a: { opacidad: 0.45 }, dur: 0.3 },
@@ -239,13 +255,13 @@ registrar('catalogo-actualizar', function (disposicion) {
         ...tocar('cmBoton', 480, 590),
         sacar(ids(github).filter((id) => id !== 'espera'), 0.4),
         ver('espera', 0.5),
-        ...paso(5, 'Esperá uno o dos minutos'),
+        ...paso(6, 'Esperá uno o dos minutos'),
         ...leer('GitHub tarda un poquito en publicar tu página con el cambio.'),
         { espera: 'subtitulo' },
 
-        // ======== 6. Revisar ========
-        { capitulo: '6. Revisar' },
-        ...paso(6, 'En el editor, tocá Revisar de nuevo'),
+        // ======== 7. Revisar ========
+        { capitulo: '7. Revisar' },
+        ...paso(7, 'En el editor, tocá Revisar de nuevo'),
         sacar('espera', 0.3, '<'),
         cambiar('url', { texto: '🔒 cfp401-ensenada.github.io/catalogos/editar/' }),
         cambiar('dlgCopiar', { texto: '📋 Copiar todo' }),
@@ -271,8 +287,8 @@ registrar('catalogo-actualizar', function (disposicion) {
         titulo: 'Poner tu página al día',
         descripcion:
             'En el editor del catálogo tocás Modo desarrollador: te dice si tu página necesita el cambio y te ' +
-            'muestra tu index.html nuevo, ya armado. Tocás Copiar todo y Abrir index.html en GitHub. En GitHub hacés ' +
-            'clic en el código, Ctrl + A para elegirlo todo y Ctrl + V para pegar el nuevo encima, sin cambiarle ' +
+            'muestra tu index.html nuevo, ya armado. Tocás Copiar todo y Abrir index.html en GitHub. Si GitHub muestra ' +
+            'el archivo sin dejarte escribir, tocás el lápiz de arriba a la derecha. Hacés clic en el código, Ctrl + A para elegirlo todo y Ctrl + V para pegar el nuevo encima, sin cambiarle ' +
             'nada. Tocás Commit changes dos veces, esperás uno o dos minutos y en el editor tocás Revisar de nuevo: ' +
             'si dice que tu página está al día, listo. Es una sola vez, y tus productos no se tocan.',
         ancho: W,

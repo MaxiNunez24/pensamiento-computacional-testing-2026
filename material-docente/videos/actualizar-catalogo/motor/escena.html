@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Poner tu página al día</title>
+    <style>
+        html, body { margin: 0; background: #0b0d12; }
+        motor-escena { display: block; width: 100vw; height: 100vh; }
+    </style>
+    <script type="importmap">{ "imports": { "motor-animaciones": "./shim.js" } }</script>
+</head>
+<body>
+    <!-- La animación de la clase (src/animaciones/catalogo-actualizar.js, que grabar.py copia acá)
+         para grabarla con el video.js del motor. -->
+    <motor-escena escena="catalogo-actualizar" video></motor-escena>
+    <script src="motor.min.js"></script>
+    <script type="module" src="./catalogo-actualizar.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Poner tu página al día
+
+En el editor del catálogo tocás Modo desarrollador: te dice si tu página necesita el cambio y te muestra tu index.html nuevo, ya armado. Tocás Copiar todo y Abrir index.html en GitHub. Si GitHub muestra el archivo sin dejarte escribir, tocás el lápiz de arriba a la derecha. Hacés clic en el código, Ctrl + A para elegirlo todo y Ctrl + V para pegar el nuevo encima, sin cambiarle nada. Tocás Commit changes dos veces, esperás uno o dos minutos y en el editor tocás Revisar de nuevo: si dice que tu página está al día, listo. Es una sola vez, y tus productos no se tocan.
+
+0:00 Para qué
+0:16 1. Modo desarrollador
+0:28 2. Copiar
+0:34 3. Abrir GitHub
+0:41 4. El lápiz
+0:55 5. Pegar
+1:08 6. Commit
+1:28 7. Revisar
+1:36 ¡Listo!

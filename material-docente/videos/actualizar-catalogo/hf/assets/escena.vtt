@@ -1,0 +1,61 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:07.785
+Al abrir tu catálogo, ¿se ve un momento la página vieja antes de tus productos? Esto lo arregla.
+
+2
+00:00:08.085 --> 00:00:16.315
+Hay que cambiar una línea de tu index.html, una sola vez. El editor te lo deja armado: solo copiás y pegás.
+
+3
+00:00:16.565 --> 00:00:19.950
+Entrá al editor con tu código, como siempre.
+
+4
+00:00:20.250 --> 00:00:28.250
+Arriba te dice si tu página necesita el cambio. Abajo está tu index.html nuevo, ya armado con tus datos.
+
+5
+00:00:30.220 --> 00:00:34.835
+Listo: tu index.html nuevo quedó copiado, como con Ctrl + C.
+
+6
+00:00:36.505 --> 00:00:41.736
+Se abre tu index.html en GitHub. Si te lo pide, entrá con tu cuenta.
+
+7
+00:00:41.986 --> 00:00:50.371
+Si GitHub te muestra el archivo pero no te deja escribir, es porque falta este paso: el lápiz es para editar.
+
+8
+00:00:50.671 --> 00:00:55.825
+Ahora sí: aparecen los botones verdes y el código se puede cambiar.
+
+9
+00:00:57.495 --> 00:01:00.802
+Ctrl + A elige todo el index.html de antes.
+
+10
+00:01:00.945 --> 00:01:08.329
+Ctrl + V pega el nuevo: es el mismo que tenías, con una línea cambiada. No hay que tocarle nada.
+
+11
+00:01:09.999 --> 00:01:14.153
+En GitHub, guardar un cambio se llama hacer un commit.
+
+12
+00:01:14.453 --> 00:01:23.222
+El mensaje ya viene escrito. Si Copilot escribe otro, también sirve: no hace falta esperarlo. Tocá el botón verde.
+
+13
+00:01:23.522 --> 00:01:28.138
+GitHub tarda un poquito en publicar tu página con el cambio.
+
+14
+00:01:31.608 --> 00:01:36.762
+Si dice esto, ya está: tu página se abre directo con tus productos.
+
+15
+00:01:37.312 --> 00:01:43.158
+Tus productos, fotos y colores no se tocan: siguen en el editor, como antes.

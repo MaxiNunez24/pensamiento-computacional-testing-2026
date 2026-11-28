@@ -1,0 +1,9 @@
+# Lo que se regenera: los videos, la música (de Pixabay) y la copia de la escena
+*.mp4
+*.mp3
+hf/renders/
+hf/.hyperframes/
+hf/CLAUDE.md
+hf/AGENTS.md
+motor/catalogo-actualizar.js
+motor/motor.min.js
