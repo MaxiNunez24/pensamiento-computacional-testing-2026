@@ -38,6 +38,7 @@ const PAGINA = `def pagina(titulo, productos, numero):
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{titulo}</title>
     <link rel="stylesheet" href="estilos.css">
+    <script src="https://cfp401-ensenada.github.io/catalogos/catalogo.js" data-catalogo="{CATALOGO}" data-numero="{numero}"></script>
 </head>
 <body>
     <header class="encabezado"><h1>{titulo}</h1></header>
@@ -47,7 +48,6 @@ const PAGINA = `def pagina(titulo, productos, numero):
         <a class="consultar" href="https://wa.me/{numero}" target="_blank">Escribime por WhatsApp</a>
         <p>Tu consulta no es molestia</p>
     </footer>
-    <script src="catalogo.js" data-catalogo="{CATALOGO}" data-numero="{numero}"></script>
 </body>
 </html>
 """`;
@@ -211,7 +211,7 @@ if not CATALOGO:
     print("   Lo que cambies en el editor no se va a ver en tu página.")
     print("   Para conectarla: pedile a tu profe la dirección de tu catálogo,")
     print("   ponela arriba, en CATALOGO, volvé a correr python catalogo.py")
-    print("   y subí de nuevo index.html y catalogo.js.")
+    print("   y subí de nuevo index.html.")
 `;
 }
 
@@ -336,6 +336,7 @@ export function paginaEmprendedor(d: DatosMarca): string {
             ${variables.join('\n            ')}
         }
     </style>
+    <script src="../catalogo.js" data-catalogo="${html(d.catalogo)}" data-numero="${numero}"></script>
 </head>
 <body>
     <header class="encabezado"><h1>${html(d.nombre)}</h1></header>
@@ -345,7 +346,6 @@ export function paginaEmprendedor(d: DatosMarca): string {
         <a class="consultar" href="https://wa.me/${numero}" target="_blank">Escribime por WhatsApp</a>
         <p>Tu consulta no es molestia</p>
     </footer>
-    <script src="../catalogo.js" data-catalogo="${html(d.catalogo)}" data-numero="${numero}"></script>
 </body>
 </html>
 `;

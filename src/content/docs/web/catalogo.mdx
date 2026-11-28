@@ -1263,25 +1263,37 @@ Esto mismo, sin Python, para cualquier emprendimiento del CFP:
 productos desde el celular con su código.
 :::
 
-## Actualizar tu catalogo.js
+## Poner tu página al día (una sola vez)
 
-A veces `catalogo.js` mejora: por ejemplo, para que una foto alejada en el editor también se vea
-alejada en tu página. Los catálogos de los emprendimientos se actualizan solos, pero el tuyo tiene
-**su propia copia** en tu repositorio, y esa la cambiás vos. Es el mismo archivo para todos (lo tuyo
-está en `index.html`), así que se copia entero, sin tocarle nada:
+Hasta noviembre, cada catálogo de la clase tenía **su propia copia** de `catalogo.js`, y cada mejora
+había que copiarla a mano. Además, al abrir la página se veía un momento la versión que armó Python
+(con los productos de ejemplo) antes de que llegaran los del editor.
+
+Ahora `catalogo.js` vive **en el sitio del CFP**, el mismo para todos, y tu `index.html` lo llama
+desde el `<head>`: la página espera los datos antes de mostrarse, y las mejoras te llegan solas. Para
+pasarte hay que cambiar **una línea** de tu `index.html`, y el editor te lo arma:
 
 <Animacion escena="catalogo-actualizar" />
 
 1. Entrá al [editor](https://cfp401-ensenada.github.io/catalogos/editar/) y tocá
-   **🧑‍💻 Modo desarrollador**. Arriba te dice si tu página tiene la versión vieja.
-2. Tocá **📋 Copiar todo**.
-3. Tocá **Abrir en GitHub**: se abre tu `catalogo.js`, listo para editar.
+   **🧑‍💻 Modo desarrollador**. Arriba te dice si tu página necesita el cambio.
+2. Tocá **📋 Copiar todo**: se copia tu `index.html` nuevo (el mismo, con esa línea cambiada).
+3. Tocá **Abrir index.html en GitHub**: se abre tu `index.html`, listo para editar.
 4. Hacé clic en el código, apretá <kbd>Ctrl</kbd> + <kbd>A</kbd> y después <kbd>Ctrl</kbd> + <kbd>V</kbd>.
 5. Tocá **Commit changes…** y otra vez **Commit changes**. El mensaje ya viene escrito; si Copilot
    escribe otro, también sirve, así que no hace falta esperarlo.
-6. Esperá uno o dos minutos y, en el editor, tocá **Revisar de nuevo**.
+6. Esperá uno o dos minutos y, en el editor, tocá **Revisar de nuevo**: tiene que decir ✅.
 
-Tus productos, fotos y colores no se tocan: siguen en el editor.
+Tus productos, fotos y colores no se tocan: siguen en el editor. Y el `catalogo.js` de tu
+repositorio ya no se usa: lo podés dejar ahí o borrarlo.
+
+:::note[¿Qué cambia en la línea?]
+Antes, al final del `<body>`: `<script src="catalogo.js" …>`, tu copia. Ahora, en el `<head>`:
+`<script src="https://cfp401-ensenada.github.io/catalogos/catalogo.js" …>`, el del CFP. Como el
+`<head>` se lee antes de dibujar la página, `catalogo.js` alcanza a taparla hasta tener tus productos
+(como mucho 3 segundos), y guarda lo último que trajo en el navegador: desde la segunda visita se ve al
+instante.
+:::
 
 ## Que se vea como tu marca
 
