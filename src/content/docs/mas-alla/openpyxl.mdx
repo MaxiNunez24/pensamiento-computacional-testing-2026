@@ -1,0 +1,626 @@
+---
+title: "openpyxl: planillas de Excel con Python"
+description: "Leer la planilla de asistencia de la preceptoría, contar las faltas y escribir el resumen en otra planilla, con colores, fórmulas y un gráfico. Se hace en VS Code."
+---
+
+import OpcionMultiple from '../../../components/OpcionMultiple.astro';
+
+export const b = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+
+:::caution[Esta clase se hace en VS Code, no acá]
+openpyxl trabaja con **los archivos de Excel de tu compu**: los abre, los lee y escribe otros
+nuevos. Por eso esta clase se hace **en tu compu, con VS Code**: acá leés y copiás, y allá lo
+ejecutás.
+:::
+
+## El problema
+
+En el CFP, como en casi cualquier institución, **media vida pasa por planillas de Excel**. La
+preceptoría lleva la asistencia en una: una hoja por mes, una fila por estudiante, una columna por
+clase, y en cada casillero una **P**, una **A** o una **T**.
+
+Cada fin de mes, la dirección pide el resumen: cuántas faltas tiene cada uno, qué porcentaje de
+asistencia, y **quiénes están por debajo del 85 %**, pintados de rojo. Alguien se sienta con la
+planilla, cuenta las A fila por fila, hace las cuentas con la calculadora y arma otra planilla a
+mano. Con un curso es una hora. Con todos los cursos del CFP, una semana. Y siempre se escapa
+algún error.
+
+Python puede **abrir la planilla, contar y escribir el resumen** en un segundo, sin
+equivocarse, todos los meses. Lo que hace falta es una librería que entienda los archivos de
+Excel: **openpyxl**.
+
+## ¿No era lo mismo que un CSV?
+
+En <a href={b + 'clases/bot-siges/'}>el bot</a> leíste un CSV, que también es una planilla. La
+diferencia:
+
+| | CSV (`.csv`) | Excel (`.xlsx`) |
+|---|---|---|
+| Qué es por dentro | Texto: valores separados por comas | Un archivo armado, que solo entiende un programa que lo sepa leer |
+| Hojas | Una sola | Las que quieras |
+| Colores, negrita, anchos | No | Sí |
+| Fórmulas (`=SUMA(...)`) | No | Sí |
+| Tipos de dato | Todo es texto | Números, textos, **fechas** |
+| Con qué se lee en Python | `csv`, que viene con Python | `openpyxl`, que hay que instalar |
+
+<OpcionMultiple titulo="Chequeo: CSV o Excel" opciones={[
+  { texto: "Excel: un CSV no tiene hojas ni colores.", correcta: true, explicacion: "Exacto. Si guardás eso como CSV, las tres hojas quedan en tres archivos distintos y los colores se pierden. Para eso está el .xlsx." },
+  { texto: "CSV: es más simple y lo abre cualquiera.", explicacion: "Es más simple, sí, pero tiene una sola hoja y ningún formato: no hay forma de pintar una fila de rojo en un CSV." },
+  { texto: "Da lo mismo.", explicacion: "No da lo mismo: lo que pide la dirección (hojas, colores) solo existe en el .xlsx." },
+]}>
+La dirección quiere un archivo con **una hoja por mes** y los que no llegan al 85 % **pintados de
+rojo**. ¿CSV o Excel?
+</OpcionMultiple>
+
+## Preparar VS Code
+
+1. Creá una carpeta nueva, por ejemplo `planillas`, y abrila con **File → Open Folder**.
+2. Abrí la terminal (**Terminal → New Terminal**) y armá el entorno virtual, como en
+   <a href={b + 'clases/bot-siges/#el-entorno-virtual'}>el bot del SiGeS</a>:
+
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
+
+   La línea de la terminal tiene que empezar con **`(.venv)`**.
+3. Con el `(.venv)` a la vista, instalá la librería:
+
+   ```bash
+   pip install openpyxl
+   ```
+
+4. Creá un archivo `primera.py`. Lo ejecutás con el **▶** de arriba a la derecha.
+
+Para **mirar** las planillas que arme tu programa necesitás algo que abra archivos `.xlsx`:
+**Excel**, **LibreOffice Calc** (es gratis) o subirlas a **Google Drive** y abrirlas con Hojas de
+cálculo. openpyxl no necesita que tengas Excel instalado: trabaja directo con el archivo.
+
+:::caution[Si dice que "la ejecución de scripts está deshabilitada"]
+Es PowerShell, que por seguridad no deja correr el archivo de activación. No hace falta cambiar
+nada de la compu: en la terminal, tocá la flechita al lado del **+** y elegí **Command Prompt**.
+Ahí `.venv\Scripts\activate` anda sin problema.
+:::
+
+:::note[Si dice `ModuleNotFoundError: No module named 'openpyxl'`]
+El ▶ está usando el Python de la compu y no el del entorno virtual. Apretá `Ctrl+Shift+P`,
+escribí **Python: Select Interpreter** y elegí el que dice **`.venv`**. Después volvé a tocar el
+▶.
+:::
+
+:::danger[Nunca le pongas `openpyxl.py` a tu archivo]
+Si tu archivo se llama como la librería, Python se importa **tu archivo** y nada anda.
+:::
+
+## Tu primera planilla
+
+Copiá esto en `primera.py` y ejecutalo:
+
+```python
+from openpyxl import Workbook
+
+libro = Workbook()
+hoja = libro.active
+hoja.title = "Inscriptos"
+
+hoja["A1"] = "Estudiante"
+hoja["B1"] = "Curso"
+hoja["C1"] = "Edad"
+
+hoja.append(["Estudiante 01", "Programación", 34])
+hoja.append(["Estudiante 02", "Programación", 51])
+hoja.append(["Estudiante 03", "Carpintería", 27])
+
+libro.save("inscriptos.xlsx")
+print("Listo: inscriptos.xlsx")
+```
+
+Aparece `inscriptos.xlsx` en la carpeta. Abrilo con Excel (desde el Explorador de Windows, no
+desde VS Code): una hoja que se llama **Inscriptos**, con los títulos arriba y tres filas.
+
+Las palabras de Excel, en openpyxl:
+
+| En Excel | En openpyxl | En el código |
+|---|---|---|
+| El archivo | Un **libro** (`Workbook`) | `libro = Workbook()` |
+| Cada pestaña de abajo | Una **hoja** | `hoja = libro.active` es la que está abierta |
+| Cada casillero | Una **celda** | `hoja["A1"]`: columna **A**, fila **1** |
+
+| Línea | Qué hace |
+|---|---|
+| `hoja.title = "Inscriptos"` | Le cambia el nombre a la pestaña |
+| `hoja["A1"] = "Estudiante"` | Escribe en **una** celda |
+| `hoja.append([...])` | Escribe **una fila entera**, abajo de la última que tenga algo |
+| `libro.save("inscriptos.xlsx")` | Guarda el archivo. Si ya existía, lo reemplaza sin preguntar |
+
+Fijate que los números se escriben **como números**: `34`, no `"34"`. En Excel quedan alineados a
+la derecha y se pueden sumar. Si los escribieras entre comillas, Excel los tomaría como texto.
+
+:::danger[Cerrá la planilla antes de volver a ejecutar]
+Si tenés `inscriptos.xlsx` **abierto en Excel** y ejecutás el programa de nuevo, sale
+`PermissionError`: Excel tiene el archivo agarrado y no deja que nadie más lo cambie. Cerralo en
+Excel y volvé a ejecutar.
+:::
+
+<OpcionMultiple titulo="Chequeo: dónde cae append" opciones={[
+  { texto: "En la fila 2: append escribe abajo de la última fila que tiene algo, y la 1 ya tenía los títulos.", correcta: true, explicacion: "Exacto. append no pisa nada: busca la primera fila libre. Por eso los tres append quedan en las filas 2, 3 y 4." },
+  { texto: "En la fila 1, y borra los títulos.", explicacion: "append nunca pisa: siempre agrega abajo de lo último que hay." },
+  { texto: "En la fila 1, pero en las columnas D, E y F.", explicacion: "append agrega filas, no columnas. Va abajo, no al costado." },
+]}>
+Después de escribir `A1`, `B1` y `C1`, ¿en qué fila queda `"Estudiante 01"`?
+</OpcionMultiple>
+
+### Ahora vos: la lista de precios
+
+Archivo `precios.py`. Con este diccionario de los emprendimientos del curso:
+
+```python
+precios = {"Alfajores": 1500, "Velas": 4500, "Llaveros": 2000, "Tazas": 7000, "Jabones": 2500}
+```
+
+armá `precios.xlsx`, con una hoja que se llame **Precios**, así:
+
+| | A | B |
+|---|---|---|
+| **1** | Producto | Precio |
+| **2** | Alfajores | 1500 |
+| **3** | Velas | 4500 |
+| **4** | Llaveros | 2000 |
+| **5** | Tazas | 7000 |
+| **6** | Jabones | 2500 |
+
+Y en la terminal: `Listo: precios.xlsx, con 5 productos`. Abrila en Excel y comprobá que los
+precios se puedan sumar.
+
+<details>
+<summary>💡 Pista</summary>
+
+¿Cuántas filas tiene que escribir tu programa, además de los títulos? ¿Te conviene escribir una
+línea de código por producto, o hay algo que recorra el diccionario y te dé el producto y el
+precio juntos?
+
+</details>
+
+## La planilla de la preceptoría
+
+Para practicar leer, necesitamos una planilla de asistencia **como la de verdad**, con datos
+inventados. Este programa la arma. Creá `crear_planilla.py`, copialo y ejecutalo **una vez**:
+
+```python
+import random
+from datetime import date, timedelta
+
+from openpyxl import Workbook
+
+random.seed(400)
+
+estudiantes = [
+    "Est. 01", "Est. 02", "Est. 03", "Est. 04", "Est. 05", "Est. 06",
+    "Est. 07", "Est. 08", "Est. 09", "Est. 10", "Est. 11", "Est. 12",
+]
+chance_de_faltar = [0.02, 0.05, 0.25, 0.08, 0.12, 0.03, 0.30, 0.10, 0.06, 0.18, 0.04, 0.15]
+meses = {9: "Septiembre", 10: "Octubre", 11: "Noviembre"}
+
+libro = Workbook()
+libro.remove(libro.active)
+for numero, nombre in meses.items():
+    hoja = libro.create_sheet(nombre)
+    hoja.append(["Estudiante"])
+    for estudiante in estudiantes:
+        hoja.append([estudiante])
+
+fecha = date(2026, 9, 1)
+while fecha <= date(2026, 11, 30):
+    if fecha.weekday() == 2 or fecha.weekday() == 4:
+        hoja = libro[meses[fecha.month]]
+        columna = hoja.max_column + 1
+        hoja.cell(row=1, column=columna, value=fecha).number_format = "DD/MM"
+        for fila, chance in enumerate(chance_de_faltar, start=2):
+            azar = random.random()
+            if azar < chance:
+                estado = "A"
+            elif azar < chance + 0.05:
+                estado = "T"
+            else:
+                estado = "P"
+            hoja.cell(row=fila, column=columna, value=estado)
+    fecha = fecha + timedelta(days=1)
+
+for hoja in libro.worksheets:
+    hoja.column_dimensions["A"].width = 12
+
+libro.save("asistencia_2026.xlsx")
+print("Listo: se armó asistencia_2026.xlsx")
+```
+
+Abrí `asistencia_2026.xlsx` en Excel. Tiene **tres hojas**, Septiembre, Octubre y Noviembre, y
+cada una se ve así:
+
+| | A | B | C | D | … |
+|---|---|---|---|---|---|
+| **1** | Estudiante | 02/09 | 04/09 | 09/09 | … |
+| **2** | Est. 01 | P | P | P | … |
+| **3** | Est. 02 | P | P | P | … |
+| **4** | Est. 03 | P | A | P | … |
+
+Una columna por clase (miércoles y viernes), una fila por estudiante. `random.seed(400)` hace que
+el azar salga siempre igual, así a todos nos dan los mismos números. Como en el sistema, **la T
+cuenta como que vino**.
+
+No hace falta que entiendas todo el programa, pero ya podés leer casi todo. Lo único nuevo es
+**`hoja.cell(row=..., column=..., value=...)`**: escribe en una celda diciendo la fila y la
+columna **con números** en vez de `"B4"`. Sirve cuando la columna sale de una cuenta.
+
+## Leer una planilla
+
+Archivo `leer.py`:
+
+```python
+from openpyxl import load_workbook
+
+libro = load_workbook("asistencia_2026.xlsx")
+print(libro.sheetnames)
+
+hoja = libro["Noviembre"]
+print(hoja["A2"].value)
+print(hoja["B1"].value)
+print(hoja.max_row, "filas y", hoja.max_column, "columnas")
+
+for fila in hoja.iter_rows(min_row=2, max_row=4, values_only=True):
+    print(fila)
+```
+
+Sale:
+
+```text
+['Septiembre', 'Octubre', 'Noviembre']
+Est. 01
+2026-11-04 00:00:00
+13 filas y 9 columnas
+('Est. 01', 'P', 'P', 'P', 'P', 'P', 'P', 'P', 'T')
+('Est. 02', 'P', 'P', 'A', 'P', 'P', 'P', 'P', 'P')
+('Est. 03', 'A', 'P', 'P', 'P', 'P', 'P', 'P', 'T')
+```
+
+| Línea | Qué hace |
+|---|---|
+| `load_workbook("...")` | Abre un archivo de Excel que ya existe |
+| `libro.sheetnames` | La lista con los nombres de las hojas |
+| `libro["Noviembre"]` | Una hoja, por su nombre. Como un diccionario |
+| `hoja["A2"].value` | Lo que tiene adentro una celda. **Ojo con el `.value`**: sin él tenés la celda, no su contenido |
+| `hoja.max_row`, `hoja.max_column` | Hasta qué fila y qué columna hay datos |
+| `hoja.iter_rows(min_row=2, values_only=True)` | Recorre las filas desde la 2. Cada fila llega como una **tupla** con los valores |
+
+`max_row` y `max_column` se pueden dejar afuera: sin ellos, `iter_rows` va hasta el final.
+
+Fijate en `hoja["B1"].value`: no es el texto `"04/09"` que ves en Excel, sino una **fecha de
+verdad** (con hora y todo), igual que las de `date`. Excel guarda las fechas como fechas, y
+openpyxl te las da así: podés preguntarle `.day` o `.month`.
+
+<OpcionMultiple titulo="Chequeo: min_row" opciones={[
+  { texto: "Para saltear la fila 1, que tiene los títulos y las fechas, no la asistencia de nadie.", correcta: true, explicacion: "Exacto. Si arrancás en la fila 1, el primer 'estudiante' sería \"Estudiante\", con fechas en vez de P y A. Es lo mismo que hacía DictReader con la primera línea del CSV, solo que acá lo decidís vos." },
+  { texto: "Porque en openpyxl las filas empiezan en 2.", explicacion: "Empiezan en 1, como en Excel: la fila 1 existe, y es la de los títulos." },
+  { texto: "Para que vaya más rápido.", explicacion: "Una fila más o menos no se nota. Es para no mezclar los títulos con los datos." },
+]}>
+¿Para qué está el `min_row=2` en `iter_rows`?
+</OpcionMultiple>
+
+### Ahora vos: las faltas de noviembre
+
+Archivo `faltas.py`, que muestre, de la hoja **Noviembre**, cuántas veces faltó cada estudiante y
+de cuántas clases.
+
+**Lo que tiene que salir:**
+
+```text
+Est. 01: faltó 0 de 8 clases
+Est. 02: faltó 1 de 8 clases
+Est. 03: faltó 1 de 8 clases
+Est. 04: faltó 0 de 8 clases
+Est. 05: faltó 1 de 8 clases
+Est. 06: faltó 0 de 8 clases
+Est. 07: faltó 3 de 8 clases
+Est. 08: faltó 1 de 8 clases
+Est. 09: faltó 1 de 8 clases
+Est. 10: faltó 1 de 8 clases
+Est. 11: faltó 0 de 8 clases
+Est. 12: faltó 0 de 8 clases
+```
+
+<details>
+<summary>💡 Pista</summary>
+
+Cada fila es una tupla: el nombre y después las marcas. ¿Cómo te quedás con todo **menos** el
+primer elemento? ¿Y qué método de las tuplas (y de las listas) te dice cuántas veces aparece un
+valor?
+
+</details>
+
+### Ahora vos: todo el período
+
+Archivo `periodo.py`. Ahora con **las tres hojas**: quiénes están por debajo del 85 % sumando
+septiembre, octubre y noviembre, con un decimal.
+
+Para recorrer todas las hojas, `libro.worksheets` es la lista de hojas, en orden.
+
+**Lo que tiene que salir:**
+
+```text
+Por debajo del 85 %:
+    Est. 03: 76.9 %
+    Est. 05: 84.6 %
+    Est. 07: 73.1 %
+    Est. 10: 80.8 %
+```
+
+<details>
+<summary>💡 Pista para juntar las hojas</summary>
+
+Cada estudiante aparece una vez **en cada hoja**. Cuando llegás a su fila de octubre, ¿qué tiene
+que pasar con lo que ya habías contado de septiembre? ¿Qué dos números por estudiante necesitás
+ir acumulando, y dónde los guardás?
+
+</details>
+
+<details>
+<summary>💡 Pista para el 84,6</summary>
+
+¿Est. 05 está o no está por debajo? Si redondeás el porcentaje **antes** de comparar con 85, ¿qué
+le pasa?
+
+</details>
+
+## Escribir con formato
+
+Para que la planilla sea útil para la dirección, no alcanza con los números: tiene que verse bien.
+Lo que más se usa:
+
+```python
+from openpyxl.styles import Font, PatternFill
+
+ROJO = PatternFill(fill_type="solid", start_color="FFC7CE")
+
+hoja["A1"].font = Font(bold=True)          # negrita
+hoja["A5"].fill = ROJO                     # fondo de color
+hoja.column_dimensions["A"].width = 14     # ancho de la columna A
+
+for celda in hoja[1]:                      # hoja[1] es la fila 1 entera
+    celda.font = Font(bold=True)
+
+for celda in hoja[hoja.max_row]:           # la última fila, la que acabás de agregar
+    celda.fill = ROJO
+```
+
+- **`Font(bold=True)`** es la negrita. También hay `italic=True`, `size=14`, `color="FF0000"`.
+- **`PatternFill(...)`** es el relleno de la celda. `start_color` va con un código de color como el
+  de CSS, pero **sin el `#`**: `"FFC7CE"` es el rosa suave que usa Excel para marcar en rojo.
+- **`hoja[1]`** te da todas las celdas de la fila 1, para recorrerlas con un `for`.
+- **`hoja.max_row`** es la última fila con datos: justo después de un `append`, es la que acabás
+  de escribir.
+
+### Ahora vos: el resumen para la dirección
+
+Archivo `resumen.py`. Que lea `asistencia_2026.xlsx` (las tres hojas) y escriba un archivo
+**nuevo**, `resumen.xlsx`, con una hoja **Resumen** así:
+
+| | A | B | C | D |
+|---|---|---|---|---|
+| **1** | **Estudiante** | **Clases** | **Faltas** | **Asistencia (%)** |
+| **2** | Est. 01 | 26 | 0 | 100 |
+| **3** | Est. 02 | 26 | 1 | 96.2 |
+| **4** | Est. 03 | 26 | 6 | 76.9 |
+| **5** | Est. 04 | 26 | 1 | 96.2 |
+| **6** | Est. 05 | 26 | 4 | 84.6 |
+| … | … | … | … | … |
+
+- Los títulos en **negrita**.
+- El porcentaje, **como número** con un decimal (no como texto con el `%` pegado), así en Excel
+  se puede ordenar y promediar.
+- Las filas de los que no llegan al 85 % (Est. 03, 05, 07 y 10), **con fondo rojo**.
+- La columna A y la D, más anchas, para que se lean los títulos.
+
+Andá por partes:
+
+1. Los datos: lo que hiciste en `periodo.py`, pero guardando también las faltas.
+2. La planilla nueva, sin formato. Abrila en Excel y fijate que los números estén bien.
+3. La negrita y los anchos.
+4. El rojo.
+
+<details>
+<summary>💡 Pista para el paso 2</summary>
+
+Leés de un libro y escribís en otro. ¿Cuántos libros tenés abiertos en el programa? ¿Cómo se
+llama cada variable, para no confundirlos?
+
+</details>
+
+<details>
+<summary>💡 Pista para el paso 4</summary>
+
+¿En qué momento sabés si un estudiante va en rojo: antes o después de escribir su fila? Y una vez
+escrita, ¿cómo encontrás esa fila para pintarla?
+
+</details>
+
+## Fórmulas
+
+También se pueden escribir **fórmulas**, para que las calcule Excel. Se escriben como texto que
+empieza con `=`, igual que en la barra de fórmulas. Agregale al final de `resumen.py`, antes del
+`save`:
+
+```python
+ultima = hoja.max_row
+hoja.append(["Total", f"=SUM(B2:B{ultima})", f"=SUM(C2:C{ultima})"])
+hoja.append(["Por debajo del 85", "", f'=COUNTIF(D2:D{ultima},"<85")'])
+```
+
+Abrí `resumen.xlsx` en Excel: abajo de todo aparecen el total de clases, el total de faltas (31)
+y cuántos están por debajo del 85 (4). Hacé clic en una de esas celdas y mirá la barra de
+fórmulas.
+
+:::caution[Las fórmulas, siempre en inglés y con coma]
+Aunque tu Excel esté en español y diga `=SUMA(...)` y `=CONTAR.SI(...;...)`, adentro del archivo
+se guardan **en inglés y separadas con coma**: `SUM`, `COUNTIF`, `AVERAGE`, `MAX`. Excel las
+traduce solo cuando abrís el archivo. Si escribís `=SUMA(...)` desde Python, aparece `#¿NOMBRE?`.
+:::
+
+Ahora, lo raro. Si después leés esa celda con Python:
+
+```python
+from openpyxl import load_workbook
+
+libro = load_workbook("resumen.xlsx")
+print(libro["Resumen"]["C14"].value)
+
+con_valores = load_workbook("resumen.xlsx", data_only=True)
+print(con_valores["Resumen"]["C14"].value)
+```
+
+```text
+=SUM(C2:C13)
+None
+```
+
+<OpcionMultiple titulo="Chequeo: el None" opciones={[
+  { texto: "Porque openpyxl no calcula fórmulas: solo las escribe. El resultado lo calcula Excel cuando abre el archivo y lo guarda.", correcta: true, explicacion: "Exacto. data_only=True lee el último resultado que guardó Excel. Si el archivo lo armó Python y nadie lo abrió y guardó en Excel, ese resultado todavía no existe: None. Si lo abrís, lo guardás en Excel y volvés a ejecutar, aparece 31." },
+  { texto: "Porque la fórmula está mal escrita.", explicacion: "La fórmula está bien: en Excel da 31. El problema es que Python nunca la calculó." },
+  { texto: "Porque data_only borra las fórmulas.", explicacion: "data_only no borra nada: lee el resultado guardado en vez de la fórmula. Y ese resultado no está, porque nadie la calculó todavía." },
+]}>
+¿Por qué con `data_only=True` da `None`, si en Excel se ve 31?
+</OpcionMultiple>
+
+La regla práctica: **si el número lo necesita tu programa, calculalo en Python**. La fórmula es
+para la persona que abre la planilla, por si cambia un dato a mano y quiere que el total se
+actualice solo.
+
+## Manos a la obra: el informe mensual
+
+Lo que de verdad le sirve a la preceptoría. Archivo `informe.py`, que lea `asistencia_2026.xlsx`
+y escriba `informe.xlsx` con **dos hojas**:
+
+**Hoja Resumen:** el porcentaje de cada estudiante **en cada mes** y en total.
+
+| | A | B | C | D | E |
+|---|---|---|---|---|---|
+| **1** | **Estudiante** | **Septiembre** | **Octubre** | **Noviembre** | **Total** |
+| **2** | Est. 01 | 100 | 100 | 100 | 100 |
+| **3** | Est. 02 | 100 | 100 | 87.5 | 96.2 |
+| **4** | Est. 03 | 88.9 | 55.6 | 87.5 | 76.9 |
+| **5** | Est. 04 | 100 | 88.9 | 100 | 96.2 |
+| **6** | Est. 05 | 88.9 | 77.8 | 87.5 | 84.6 |
+| … | … | … | … | … | … |
+
+Esta vez no se pinta la fila entera: **solo las celdas** que están por debajo del 85, así se ve en
+qué mes aflojó cada uno.
+
+**Hoja Faltas por mes:** el total de faltas del curso en cada mes.
+
+| | A | B |
+|---|---|---|
+| **1** | Mes | Faltas |
+| **2** | Septiembre | 7 |
+| **3** | Octubre | 15 |
+| **4** | Noviembre | 9 |
+
+Que los nombres de los meses **salgan de la planilla** (de los nombres de las hojas), no
+escritos a mano: si el mes que viene la preceptoría agrega Diciembre, tu programa tiene que
+andar igual.
+
+Andá por partes:
+
+1. Leer las tres hojas y guardar, para cada estudiante, **sus marcas de cada mes**.
+2. Una función `porcentaje(marcas)` que reciba una lista de marcas y devuelva el porcentaje.
+3. La hoja Resumen, sin colores. Después, los colores.
+4. La hoja Faltas por mes.
+
+<details>
+<summary>💡 Pista para el paso 1</summary>
+
+Para cada estudiante querés guardar algo **por cada mes**. ¿Qué estructura guarda un valor por
+cada clave? ¿Y si lo que guardás para cada estudiante es, a su vez, otro de esos?
+
+</details>
+
+<details>
+<summary>💡 Pista para el total</summary>
+
+El porcentaje total no es el promedio de los tres porcentajes: los meses no tienen la misma
+cantidad de clases. Si ya tenés `porcentaje(marcas)`, ¿qué lista le podrías pasar para que te dé
+el total?
+
+</details>
+
+<details>
+<summary>💡 Pista para los colores</summary>
+
+Ahora no recorrés la fila entera: ¿desde qué celda empiezan los porcentajes? ¿Y qué le preguntás
+a cada celda antes de pintarla?
+
+</details>
+
+### Para el que quiera más
+
+- **Un gráfico de Excel.** openpyxl puede agregar un gráfico **de Excel**, de los que se
+  actualizan si cambiás un número. Al final de `informe.py`, con `faltas` siendo la hoja de las
+  faltas:
+
+  ```python
+  from openpyxl.chart import BarChart, Reference
+
+  grafico = BarChart()
+  grafico.title = "Faltas por mes"
+  datos = Reference(faltas, min_col=2, min_row=1, max_row=faltas.max_row)
+  nombres = Reference(faltas, min_col=1, min_row=2, max_row=faltas.max_row)
+  grafico.add_data(datos, titles_from_data=True)
+  grafico.set_categories(nombres)
+  faltas.add_chart(grafico, "D2")
+  ```
+
+  `Reference` le dice al gráfico **de qué celdas** sacar los datos y los nombres, y `"D2"` es
+  dónde va la esquina del gráfico.
+- **El gráfico de matplotlib, adentro.** Si hiciste
+  <a href={b + 'mas-alla/matplotlib/'}>matplotlib</a>, podés meter tu `reporte.png` en una hoja,
+  con `from openpyxl.drawing.image import Image` y `hoja.add_image(Image("reporte.png"), "A1")`.
+  Para eso hace falta instalar una librería más: `pip install pillow`.
+- **¿Qué días faltó?** Pedí un estudiante con `input` y mostrá las fechas en que faltó en
+  noviembre, como `Faltó el 4/11`. Las fechas están en la fila 1: ¿cómo juntás cada fecha con la
+  marca de esa columna? (Para Est. 07: el 4/11, el 11/11 y el 13/11.)
+- **Del catálogo al Excel.** Con el `ventas.csv` de la clase de matplotlib, una planilla con lo
+  recaudado por producto y una fila de total con `=SUM`.
+
+## Para llevar
+
+```python
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Font, PatternFill
+
+libro = Workbook()                          # un libro nuevo, vacío
+hoja = libro.active                         # la hoja que viene
+hoja.title = "Resumen"
+otra = libro.create_sheet("Faltas")         # una hoja más
+
+hoja["A1"] = "Estudiante"                   # una celda
+hoja.cell(row=2, column=1, value="Est. 01") # una celda, con números
+hoja.append(["Est. 02", 26, 1, 96.2])       # una fila entera, abajo de la última
+
+hoja["A1"].font = Font(bold=True)
+hoja["A2"].fill = PatternFill(fill_type="solid", start_color="FFC7CE")
+hoja.column_dimensions["A"].width = 14
+hoja["E2"] = "=SUM(B2:D2)"                  # fórmula: en inglés, con coma
+
+libro.save("resumen.xlsx")                  # con el archivo CERRADO en Excel
+
+libro = load_workbook("asistencia_2026.xlsx")
+libro.sheetnames                            # ['Septiembre', 'Octubre', 'Noviembre']
+hoja = libro["Noviembre"]
+hoja["A2"].value                            # el contenido (sin .value, es la celda)
+for fila in hoja.iter_rows(min_row=2, values_only=True):   # cada fila, una tupla
+    print(fila)
+```
+
+- Se hace en **VS Code**, con `pip install openpyxl`. Para mirar los resultados, Excel,
+  LibreOffice o Google Drive.
+- Los números, **como números**: así en Excel se pueden sumar y ordenar.
+- Si sale `PermissionError`, la planilla está abierta en Excel: cerrala.
+- openpyxl **escribe** fórmulas pero **no las calcula**. Si el número lo necesita tu programa,
+  calculalo en Python.

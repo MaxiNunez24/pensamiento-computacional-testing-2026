@@ -111,6 +111,9 @@ def poner_voz(nombre):
     # corra un poco más cuando se habla
     mezclar(HF / 'renders' / f'{nombre}.mp4', clips, HF / 'renders' / f'{nombre}-voz.mp4', HF / 'renders' / '_voz',
             musica_db=-7.0, ducking=4, perfil='ropero-seco')   # la toma del 28/11, sin sala (29/11, ver mezcla_voz.py)
+    if nombre == 'glitch-hop':
+        # la que se comparte, con un nombre que se entienda si alguien la descarga (2/12)
+        shutil.copyfile(HF / 'renders' / f'{nombre}-voz.mp4', HF / 'renders' / 'curso-ia-web-2027.mp4')
 
 
 def npx(*args, cwd):

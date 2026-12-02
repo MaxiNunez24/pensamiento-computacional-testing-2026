@@ -53,7 +53,8 @@ def revisar():
     faltan = []
     # Las clases de páginas web (el catálogo y lo que venga) y las de la Expo viven en su carpeta.
     for pagina in sorted([*CLASES.glob('*.mdx'), *(CLASES.parent / 'web').glob('*.mdx'),
-                          *(CLASES.parent / 'preparando-expo').glob('*.mdx')]):
+                          *(CLASES.parent / 'preparando-expo').glob('*.mdx'),
+                          *(CLASES.parent / 'mas-alla').glob('*.mdx')]):
         texto = pagina.read_text(encoding='utf-8')
         for inicio in re.finditer(r'<EjercicioPython\b', texto):
             corte = texto.index('\n>', inicio.end())

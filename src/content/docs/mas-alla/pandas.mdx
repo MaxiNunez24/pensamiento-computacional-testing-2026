@@ -1,0 +1,554 @@
+---
+title: "pandas: los reportes de la planilla de asistencia"
+description: "Leer la planilla de asistencia del sistema y sacar los reportes que pide preceptoría: el porcentaje de cada uno, quién está por debajo del 85% y las faltas de cada mes. Se hace acá, en la plataforma."
+---
+
+import EjercicioPython from '../../../components/EjercicioPython.astro';
+import OpcionMultiple from '../../../components/OpcionMultiple.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+export const b = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+
+{/* La planilla de todos los ejercicios: el datos de cada uno escribe el archivo,
+    como en la clase del bot, así el alumno lo lee con pd.read_csv igual que en VS Code. */}
+export const ASISTENCIA = `import pandas as pd
+
+with open("asistencia.csv", "w", encoding="utf-8") as f:
+    f.write("""fecha,alumno,estado
+2026-10-07,Perez,P
+2026-10-07,Gomez,P
+2026-10-07,Paz,A
+2026-10-07,Diaz,P
+2026-10-14,Perez,P
+2026-10-14,Gomez,T
+2026-10-14,Paz,P
+2026-10-14,Diaz,P
+2026-10-21,Perez,A
+2026-10-21,Gomez,P
+2026-10-21,Paz,A
+2026-10-21,Diaz,P
+2026-11-04,Perez,P
+2026-11-04,Gomez,P
+2026-11-04,Paz,P
+2026-11-04,Diaz,T
+2026-11-11,Perez,P
+2026-11-11,Gomez,P
+2026-11-11,Paz,A
+2026-11-11,Diaz,P
+2026-11-18,Perez,T
+2026-11-18,Gomez,P
+2026-11-18,Paz,P
+2026-11-18,Diaz,P
+""")
+`;
+
+:::tip[Esta clase se hace acá mismo]
+pandas **anda en la plataforma**: los ejercicios se ejecutan acá, como siempre. La primera vez que
+ejecutes uno se baja pandas, que es más grande que numpy: puede tardar unos segundos más. Pasa una
+sola vez, después queda guardado.
+:::
+
+## El problema
+
+El sistema de asistencias guarda **una marca por alumno y por día**, en la tabla `marcas`. A fin
+de mes, preceptoría la exporta como planilla, un archivo `asistencia.csv`:
+
+```text
+fecha,alumno,estado
+2026-10-07,Perez,P
+2026-10-07,Gomez,P
+2026-10-07,Paz,A
+2026-10-07,Diaz,P
+2026-10-14,Perez,P
+...
+```
+
+El estado es `P` (presente), `A` (ausente) o `T` (tarde), y la tardanza **cuenta como que vino**.
+En el sistema la marca guarda el DNI; en esta planilla, para que se lea más fácil, va el apellido.
+Los datos son inventados.
+
+Y preceptoría pide tres cosas: **el porcentaje de cada uno**, **quién está por debajo del 85%** y
+**cuántas faltas hubo cada mes**.
+
+Con lo que ya sabés se puede: `csv.DictReader`, como en <a href={b + 'clases/bot-siges/'}>el
+bot</a>, y diccionarios para ir contando. Mirá, por ejemplo, las faltas de cada alumno:
+
+<Tabs>
+<TabItem label="❌ Con csv y diccionarios">
+```python
+import csv
+
+faltas = {}
+with open("asistencia.csv", encoding="utf-8") as archivo:
+    for fila in csv.DictReader(archivo):
+        if fila["estado"] == "A":
+            alumno = fila["alumno"]
+            faltas[alumno] = faltas.get(alumno, 0) + 1
+
+print(faltas)
+```
+</TabItem>
+<TabItem label="✅ Con pandas">
+```python
+import pandas as pd
+
+planilla = pd.read_csv("asistencia.csv")
+faltas = planilla[planilla["estado"] == "A"]
+print(faltas["alumno"].value_counts())
+```
+</TabItem>
+</Tabs>
+
+Anda igual de bien. Pero con pandas no hay bucle, ni diccionario que arrancar vacío, ni `.get` con
+un cero. Y cada reporte nuevo es otra línea, no otro programa. No te preocupes si todavía no se
+entiende: al terminar la clase lo vas a leer de corrido.
+
+## Leer la planilla
+
+:::note[📦 pandas]
+pandas **no viene con Python**: es la librería para trabajar con tablas de datos, y está hecha
+sobre <a href={b + 'mas-alla/numpy/'}>numpy</a>. Acá se carga sola. En VS Code se instala con
+`pip install pandas`, en un entorno virtual, como hicimos con el bot.
+
+```python
+import pandas as pd
+```
+
+Igual que con `np`, el apodo `pd` lo usa todo el mundo.
+:::
+
+`pd.read_csv` lee el archivo entero y arma una **tabla**, que en pandas se llama **DataFrame**:
+
+```python
+planilla = pd.read_csv("asistencia.csv")
+print(planilla.head())    # las primeras 5 filas
+```
+
+```text
+        fecha alumno estado
+0  2026-10-07  Perez      P
+1  2026-10-07  Gomez      P
+2  2026-10-07    Paz      A
+3  2026-10-07   Diaz      P
+4  2026-10-14  Perez      P
+```
+
+La primera fila del CSV pasó a ser **el nombre de cada columna**. Y a la izquierda pandas agregó
+una columna propia, con el número de cada fila: se llama **el índice**. Algunas cosas útiles:
+
+| | Qué te da |
+|---|---|
+| `len(planilla)` | Cuántas filas tiene: `24` |
+| `planilla.columns` | Los nombres de las columnas |
+| `planilla.head()` | Las primeras 5 filas, para mirarla sin llenar la pantalla |
+
+<EjercicioPython
+  titulo="Abrir la planilla"
+  fundamental
+  dificultad="🌱"
+  sinTraza
+  datos={`${ASISTENCIA}`}
+  starter={`import pandas as pd\n\n\ndef cargar(ruta):\n    pass\n\n\n# Probalo:\nprint(cargar("asistencia.csv"))\n`}
+  tests={`import pandas as pd\nr = cargar("asistencia.csv")\nassert r is not None, "cargar no devolvió nada: ¿le falta el return?"\nassert isinstance(r, pd.DataFrame), f"devolviste {type(r).__name__}: tiene que devolver la tabla que arma pandas, un DataFrame"\nassert list(r.columns) == ["fecha", "alumno", "estado"], f"las columnas tendrían que ser fecha, alumno y estado, y son {list(r.columns)}"\nassert len(r) == 24, f"la planilla tiene 24 marcas y la tabla quedó con {len(r)} filas"\nwith open("otra.csv", "w", encoding="utf-8") as f:\n    f.write("fecha,alumno,estado\\n2026-12-02,Paz,P\\n2026-12-02,Diaz,A\\n")\nr2 = cargar("otra.csv")\nassert len(r2) == 2, f"con otro archivo, de 2 marcas, la tabla tendría que tener 2 filas y tiene {len(r2)}. ¿Estás usando la ruta que te pasan?"\nprint("¡Planilla abierta! 24 marcas en una tabla, con una sola línea.")\n`}
+  pistas={[
+    "¿Qué función de pandas leía un CSV? ¿Qué dato necesita para saber cuál archivo abrir?",
+    "Si los tests prueban con otro archivo, ¿de dónde tiene que salir el nombre: escrito a mano, o del parámetro?",
+  ]}
+>
+```python
+cargar("asistencia.csv")    # el DataFrame con las 24 marcas
+```
+
+```text
+         fecha alumno estado
+0   2026-10-07  Perez      P
+1   2026-10-07  Gomez      P
+...
+23  2026-11-18   Diaz      P
+```
+
+El archivo `asistencia.csv` ya está escrito: es lo que ves en el recuadro de arriba. Completá
+`cargar(ruta)`: que lea el CSV de esa ruta y devuelva la tabla.
+</EjercicioPython>
+
+## Una columna
+
+Con corchetes y el nombre, te quedás con **una columna**. En pandas, una columna sola se llama
+**Series**: los valores, cada uno con su índice al lado.
+
+```python
+print(planilla["alumno"])
+```
+
+```text
+0     Perez
+1     Gomez
+2       Paz
+...
+23     Diaz
+Name: alumno, dtype: object
+```
+
+Y una Series sabe hacer cosas que antes te llevaban un `for`. La más útil para empezar es
+**`value_counts()`**, que cuenta cuántas veces aparece cada valor:
+
+```python
+print(planilla["alumno"].value_counts())
+```
+
+```text
+alumno
+Perez    6
+Gomez    6
+Paz      6
+Diaz     6
+Name: count, dtype: int64
+```
+
+Seis marcas cada uno: hubo seis clases. Fijate que el resultado es **otra Series**, y esta vez el
+índice son los apellidos. Si lo querés como un diccionario de Python, `.to_dict()`:
+
+```python
+planilla["alumno"].value_counts().to_dict()    # {"Perez": 6, "Gomez": 6, "Paz": 6, "Diaz": 6}
+```
+
+<EjercicioPython
+  titulo="¿Cuántas de cada una?"
+  dificultad="🌱"
+  sinTraza
+  datos={`${ASISTENCIA}\nplanilla = pd.read_csv("asistencia.csv")\n`}
+  starter={`import pandas as pd\n\n\ndef conteo(planilla):\n    pass\n\n\n# Probalo:\nprint(conteo(planilla))\n`}
+  tests={`import pandas as pd\nr = conteo(pd.read_csv("asistencia.csv"))\nassert r is not None, "conteo no devolvió nada: ¿le falta el return?"\nassert not isinstance(r, pd.Series), "devolviste la Series que arma pandas: el conteo está bien, pero se pide como diccionario. ¿Cómo se convierte?"\nassert isinstance(r, dict), f"tiene que devolver un diccionario como el del ejemplo, y devolvió {type(r).__name__}"\nassert r == {"P": 17, "A": 4, "T": 3}, f"en la planilla hay 17 P, 4 A y 3 T, y dio {r}"\notra = pd.DataFrame({"fecha": ["2026-12-02"] * 3, "alumno": ["Paz", "Diaz", "Gomez"], "estado": ["P", "A", "P"]})\nr2 = conteo(otra)\nassert r2 == {"P": 2, "A": 1}, f"con otra planilla, de marcas P, A y P, tendría que dar {{'P': 2, 'A': 1}} y dio {r2}"\nprint("¡Contadas! value_counts hizo el diccionario de conteo que antes armabas a mano.")\n`}
+  pistas={[
+    "¿En qué columna está lo que querés contar? ¿Cómo te quedás con esa columna sola?",
+    "Lo que te devuelve pandas, ¿ya es un diccionario, o solo se parece a uno?",
+  ]}
+>
+```python
+conteo(planilla)    # {"P": 17, "A": 4, "T": 3}
+```
+
+Completá `conteo(planilla)`: que devuelva un **diccionario** con cuántas marcas hay de cada estado.
+La planilla ya está cargada en la variable `planilla` (mirá el recuadro), así podés probar tu
+función con **Ejecutar**.
+</EjercicioPython>
+
+## Quedarte con algunas filas
+
+Lo que viste en numpy pasa igual acá: si comparás una columna, pandas compara **cada fila** y te
+devuelve una Series de `True` y `False`.
+
+```python
+print(planilla["estado"] == "A")
+```
+
+```text
+0     False
+1     False
+2      True
+3     False
+...
+```
+
+Y si la ponés **entre corchetes de la tabla**, te quedan solo las filas que dieron `True`:
+
+```python
+print(planilla[planilla["fecha"] == "2026-10-07"])    # las marcas de ese día
+```
+
+```text
+        fecha alumno estado
+0  2026-10-07  Perez      P
+1  2026-10-07  Gomez      P
+2  2026-10-07    Paz      A
+3  2026-10-07   Diaz      P
+```
+
+Se lee de adentro hacia afuera: *de la planilla, las filas en las que la fecha es el 7 de octubre*.
+
+**Dos condiciones a la vez** se juntan con `&`, que quiere decir *y*. Y cada condición va **entre
+paréntesis**:
+
+```python
+presentes_del_7 = planilla[(planilla["fecha"] == "2026-10-07") & (planilla["estado"] == "P")]
+print(len(presentes_del_7))    # 3
+```
+
+Para *o* está `|`. Y cuando querés saber si un valor es **alguno de varios**, `.isin`:
+
+```python
+planilla["estado"].isin(["P", "T"])    # True en las filas de los que vinieron
+```
+
+:::caution[`&` y no `and`, y siempre con paréntesis]
+- Con `and`, pandas protesta: `The truth value of a Series is ambiguous`. El `and` de Python sirve
+  para un `True` o `False` solo, y acá hay uno por fila.
+- Sin los paréntesis, Python hace primero el `&` y después el `==`, y sale un error largo que
+  habla de `rand_`. Si lo ves, fijate los paréntesis.
+:::
+
+<EjercicioPython
+  titulo="Las faltas de un alumno"
+  fundamental
+  dificultad="🌿"
+  sinTraza
+  datos={`${ASISTENCIA}\nplanilla = pd.read_csv("asistencia.csv")\n`}
+  starter={`import pandas as pd\n\n\ndef faltas_de(planilla, alumno):\n    pass\n\n\n# Probalo:\nprint(faltas_de(planilla, "Paz"))\n`}
+  tests={`import pandas as pd\np = pd.read_csv("asistencia.csv")\nr = faltas_de(p, "Paz")\nassert r is not None, "faltas_de no devolvió nada: ¿le falta el return?"\nassert not isinstance(r, (pd.DataFrame, pd.Series)), "devolviste filas de la tabla: pueden estar bien encontradas, pero se pide CUÁNTAS son, un número"\nr = r.item() if hasattr(r, "item") else r\nassert r != 6, "dio 6: son todas las marcas de Paz. Se piden solo sus faltas, las A"\nassert r != 4, "dio 4: son las faltas de todo el curso. Se piden solo las de Paz"\nassert r == 3, f"Paz faltó 3 veces (el 7/10, el 21/10 y el 11/11), y dio {r}"\nr2 = faltas_de(p, "Perez")\nassert r2 == 1, f"Perez faltó una vez, el 21/10, y dio {r2}"\nassert faltas_de(p, "Gomez") == 0, "Gomez no faltó nunca: tiene que dar 0 (su tardanza no es una falta)"\nassert faltas_de(p, "Nadie") == 0, "alguien que no está en la planilla tiene 0 faltas, no un error"\nprint("¡Bien filtrado! Dos condiciones a la vez, para toda la tabla.")\n`}
+  pistas={[
+    "¿Qué dos cosas tiene que cumplir una fila para ser una falta de ese alumno? ¿Las dos a la vez, o alcanza con una?",
+    "Cuando ya te quedaste con esas filas, ¿qué te dice cuántas son?",
+  ]}
+>
+```python
+faltas_de(planilla, "Paz")      # 3
+faltas_de(planilla, "Gomez")    # 0
+```
+
+Completá `faltas_de(planilla, alumno)`: que devuelva **cuántas veces faltó** ese alumno, es decir,
+cuántas marcas `A` tiene. Si el alumno no está en la planilla, `0`.
+</EjercicioPython>
+
+## Agrupar: una cuenta por alumno
+
+Para el porcentaje de cada uno conviene tener, en cada marca, **si vino o no**. Una columna nueva
+se agrega igual que una clave nueva en un diccionario:
+
+```python
+planilla["tarde"] = planilla["estado"] == "T"
+print(planilla.head(3))
+```
+
+```text
+        fecha alumno estado  tarde
+0  2026-10-07  Perez      P  False
+1  2026-10-07  Gomez      P  False
+2  2026-10-07    Paz      A  False
+```
+
+Y ahora lo nuevo: **`groupby`**. Separa las filas en grupos según una columna, hace la cuenta
+adentro de cada grupo y junta los resultados:
+
+```python
+print(planilla.groupby("alumno")["tarde"].sum())
+```
+
+```text
+alumno
+Diaz     1
+Gomez    1
+Paz      0
+Perez    1
+Name: tarde, dtype: int64
+```
+
+Se lee así: *agrupá por alumno, y de cada grupo sumá la columna `tarde`*. Como en numpy, un `True`
+vale 1, así que la suma **cuenta** las tardanzas. Y el **promedio** de una columna de `True` y
+`False` es **la parte** que dio `True`: si de 6 marcas, 3 son `True`, el promedio es `0.5`.
+
+El resultado es una Series con los apellidos en el índice. Lo que más vas a usar de ella:
+
+| | Qué hace |
+|---|---|
+| `serie.round(1)` | Redondea todos los valores a 1 decimal |
+| `serie.sort_values()` | La ordena por los valores, de menor a mayor |
+| `serie[serie > 0]` | Se queda con los que cumplen, igual que con la tabla |
+| `serie.index` | El índice: acá, los apellidos. Con `list(serie.index)` es una lista común |
+| `serie.to_dict()` | La pasa a diccionario |
+
+<OpcionMultiple titulo="Chequeo: groupby" opciones={[
+  { texto: "Una Series con cuántas marcas tiene cada fecha: 4 en cada una.", correcta: true, explicacion: "Exacto. Agrupa las filas por fecha, y en cada grupo cuenta cuántos valores hay en la columna alumno. Como cada día se marcó a los cuatro, da 4 en todas." },
+  { texto: "Los apellidos de los alumnos, sin repetir.", explicacion: "Eso se parece más a planilla[\"alumno\"].unique(). Acá se agrupa por fecha: el resultado tiene una fila por fecha." },
+  { texto: "Un error, porque count es para números.", explicacion: "count cuenta cuántos valores hay, sean lo que sean: números, textos o True y False." },
+]}>
+¿Qué te da `planilla.groupby("fecha")["alumno"].count()`?
+</OpcionMultiple>
+
+<EjercicioPython
+  titulo="El porcentaje de cada uno"
+  fundamental
+  dificultad="🌿"
+  sinTraza
+  datos={`${ASISTENCIA}\nplanilla = pd.read_csv("asistencia.csv")\n`}
+  starter={`import pandas as pd\n\n\ndef porcentajes(planilla):\n    pass\n\n\n# Probalo:\nprint(porcentajes(planilla))\n`}
+  tests={`import pandas as pd\nr = porcentajes(pd.read_csv("asistencia.csv"))\nassert r is not None, "porcentajes no devolvió nada: ¿le falta el return?"\nassert not isinstance(r, pd.Series), "devolviste la Series de pandas: los números pueden estar bien, pero se pide como diccionario. ¿Cómo se convierte?"\nassert isinstance(r, dict), f"tiene que devolver un diccionario como el del ejemplo, y devolvió {type(r).__name__}"\nassert sorted(r) == ["Diaz", "Gomez", "Paz", "Perez"], f"tiene que haber un porcentaje por alumno, y las claves son {sorted(r)}"\nassert abs(r["Paz"] - 0.5) > 0.01, "para Paz salió 0.5: es la parte de las clases que vino, de 0 a 1. ¿Por cuánto hay que multiplicar para que sea un porcentaje?"\nassert r["Gomez"] == 100, f"Gomez vino a todas, una vez tarde, y la tardanza cuenta como que vino: 100. Dio {r['Gomez']}"\nassert r["Paz"] == 50, f"Paz vino a 3 de 6 clases: 50. Dio {r['Paz']}"\nassert abs(r["Perez"] - 83.3) < 0.05, f"Perez vino a 5 de 6 clases: 83.3. Dio {r['Perez']}"\nassert r["Perez"] == 83.3, f"los números están bien, pero falta redondearlos a 1 decimal: a Perez le dio {r['Perez']}"\nassert r == {"Diaz": 100.0, "Gomez": 100.0, "Paz": 50.0, "Perez": 83.3}, f"tendría que dar Diaz 100.0, Gomez 100.0, Paz 50.0 y Perez 83.3, y dio {r}"\notra = pd.DataFrame({\n    "fecha": ["2026-11-04"] * 3 + ["2026-11-11"] * 3 + ["2026-11-18"] * 3 + ["2026-11-25"] * 3,\n    "alumno": ["Zoe", "Mia", "Leo"] * 4,\n    "estado": ["A", "P", "P", "A", "T", "P", "P", "A", "P", "A", "P", "P"],\n})\nr2 = porcentajes(otra)\nassert r2 == {"Zoe": 25.0, "Mia": 75.0, "Leo": 100.0}, f"con otra planilla, Zoe vino a 1 de 4, Mia a 3 de 4 y Leo a todas: tendría que dar {{'Zoe': 25.0, 'Mia': 75.0, 'Leo': 100.0}} y dio {r2}"\nprint("¡Porcentajes listos! Agrupar y promediar, en vez de dos diccionarios y un for.")\n`}
+  pistas={[
+    "Para cada marca, ¿vino o no vino? ¿Una T cuenta como que vino? ¿Y si tuvieras una columna nueva que lo diga, con True o False?",
+    "Si separás las marcas por alumno, ¿qué te da el promedio de una columna de True y False?",
+  ]}
+>
+```python
+porcentajes(planilla)    # {"Diaz": 100.0, "Gomez": 100.0, "Paz": 50.0, "Perez": 83.3}
+```
+
+Completá `porcentajes(planilla)`: que devuelva un **diccionario** con el porcentaje de asistencia
+de cada alumno, **redondeado a 1 decimal**. La tardanza cuenta como que vino.
+</EjercicioPython>
+
+<EjercicioPython
+  titulo="Los que están debajo del 85"
+  fundamental
+  dificultad="🌿"
+  sinTraza
+  datos={`${ASISTENCIA}\nplanilla = pd.read_csv("asistencia.csv")\n`}
+  starter={`import pandas as pd\n\n\ndef en_riesgo(planilla):\n    pass\n\n\n# Probalo:\nprint(en_riesgo(planilla))\n`}
+  tests={`import pandas as pd\nr = en_riesgo(pd.read_csv("asistencia.csv"))\nassert r is not None, "en_riesgo no devolvió nada: ¿le falta el return?"\nassert not isinstance(r, pd.Series), "devolviste una Series: tiene los porcentajes, pero se piden los nombres. ¿Dónde guarda pandas los apellidos de los alumnos: en los valores o en el índice?"\nassert not isinstance(r, (str, dict, pd.DataFrame)), f"tiene que devolver una lista de apellidos, como la del ejemplo, y devolvió {type(r).__name__}"\nr = [str(x) for x in r]\nassert set(r) == {"Paz", "Perez"}, f"por debajo del 85 están Paz (50%) y Perez (83.3%), y salió {r}"\nassert r == ["Paz", "Perez"], f"van del porcentaje más bajo al más alto: primero Paz (50%), después Perez (83.3%). Salió {r}"\notra = pd.DataFrame({\n    "fecha": ["2026-11-04"] * 3 + ["2026-11-11"] * 3 + ["2026-11-18"] * 3 + ["2026-11-25"] * 3,\n    "alumno": ["Zoe", "Mia", "Leo"] * 4,\n    "estado": ["A", "P", "P", "A", "T", "P", "P", "A", "P", "A", "P", "P"],\n})\nr2 = [str(x) for x in en_riesgo(otra)]\nassert set(r2) == {"Zoe", "Mia"}, f"con otra planilla están por debajo del 85 Zoe (25%) y Mia (75%), y salió {r2}"\nassert r2 == ["Zoe", "Mia"], f"con otra planilla, del más bajo al más alto, es primero Zoe (25%) y después Mia (75%). Salió {r2}. ¿Lo ordenaste por el porcentaje, o por el apellido?"\njusto = pd.DataFrame({"fecha": ["2026-11-04"] * 20, "alumno": ["Uma"] * 20, "estado": ["P"] * 17 + ["A"] * 3})\nr3 = [str(x) for x in en_riesgo(justo)]\nassert r3 == [], f"Uma vino a 17 de 20 clases: justo 85%, y con 85 llega. Tendría que salir una lista vacía y salió {r3}"\nprint("¡Listo el aviso para preceptoría! Primero el que está peor.")\n`}
+  pistas={[
+    "¿Podés arrancar de lo que calculaste en el ejercicio anterior? ¿Qué tenés que filtrar de ahí, y por qué tenés que ordenar?",
+    "Después de filtrar y ordenar, ¿los apellidos están en los valores o en el índice de lo que te quedó?",
+  ]}
+>
+```python
+en_riesgo(planilla)    # ["Paz", "Perez"]
+```
+
+Completá `en_riesgo(planilla)`: que devuelva **una lista con los apellidos** de los que están
+**por debajo del 85%**, ordenados **del porcentaje más bajo al más alto**: primero el que está
+peor. El que tiene justo 85, llega.
+</EjercicioPython>
+
+## Las faltas de cada mes
+
+La fecha es un texto, `"2026-10-07"`, y el mes son sus **primeros 7 caracteres**: `"2026-10"`.
+
+:::note[Algo nuevo: un pedazo de un texto]
+Con dos puntos adentro de los corchetes no pedís **una** letra, sino **un pedazo**:
+`"2026-10-07"[:7]` es `"2026-10"`, desde el principio hasta antes del caracter 7.
+
+En una columna de pandas, para hacérselo a cada fila, va **`.str`** antes de los corchetes:
+
+```python
+planilla["mes"] = planilla["fecha"].str[:7]
+```
+
+`.str` quiere decir *tratá cada valor como un texto*. Lo mismo sirve para otras cosas de textos,
+como `planilla["alumno"].str.upper()`.
+:::
+
+<EjercicioPython
+  titulo="Las faltas de cada mes"
+  dificultad="🌶️"
+  sinTraza
+  datos={`${ASISTENCIA}\nplanilla = pd.read_csv("asistencia.csv")\n`}
+  starter={`import pandas as pd\n\n\ndef faltas_por_mes(planilla):\n    pass\n\n\n# Probalo:\nprint(faltas_por_mes(planilla))\n`}
+  tests={`import pandas as pd\nr = faltas_por_mes(pd.read_csv("asistencia.csv"))\nassert r is not None, "faltas_por_mes no devolvió nada: ¿le falta el return?"\nassert not isinstance(r, pd.Series), "devolviste la Series de pandas: se pide como diccionario. ¿Cómo se convierte?"\nassert isinstance(r, dict), f"tiene que devolver un diccionario como el del ejemplo, y devolvió {type(r).__name__}"\nassert sorted(r) == ["2026-10", "2026-11"], f"las claves tienen que ser los meses, escritos como '2026-10', y son {sorted(r)}"\nassert r == {"2026-10": 3, "2026-11": 1}, f"en octubre hubo 3 faltas y en noviembre 1, y dio {r}"\notra = pd.DataFrame({\n    "fecha": ["2026-10-07", "2026-10-07", "2026-10-14", "2026-11-04", "2026-11-04"],\n    "alumno": ["Zoe", "Mia", "Zoe", "Zoe", "Mia"],\n    "estado": ["A", "P", "A", "P", "T"],\n})\nr2 = faltas_por_mes(otra)\nassert "2026-11" in r2, f"en esta otra planilla nadie faltó en noviembre, y noviembre desapareció: {r2}. Un mes sin faltas también va, con 0. ¿En qué paso se te perdió?"\nassert r2 == {"2026-10": 2, "2026-11": 0}, f"con otra planilla tendría que dar {{'2026-10': 2, '2026-11': 0}} y dio {r2}"\nprint("¡Faltas por mes! Y los meses sin faltas no se pierden.")\n`}
+  pistas={[
+    "La fecha es un texto, como '2026-10-07'. ¿Qué pedazo de ese texto te dice el mes? ¿Cómo te quedás con ese pedazo en toda la columna?",
+    "Si primero te quedás solo con las faltas y después agrupás por mes, ¿qué le pasa a un mes en el que nadie faltó? ¿Y si agrupás todas las marcas y contás las faltas adentro de cada grupo?",
+  ]}
+>
+```python
+faltas_por_mes(planilla)    # {"2026-10": 3, "2026-11": 1}
+```
+
+Completá `faltas_por_mes(planilla)`: que devuelva un **diccionario** con cuántas faltas hubo en
+cada mes, con el mes escrito como `"2026-10"`.
+
+Un detalle que los tests revisan: si en un mes **nadie faltó**, ese mes también va, con `0`.
+</EjercicioPython>
+
+## Una tabla con tus columnas
+
+Para el que quiera más. Un DataFrame también se arma desde Python, con un diccionario: cada clave
+es el nombre de una columna, y cada valor, una Series. Si las Series tienen **el mismo índice**,
+pandas las empareja por ahí:
+
+```python
+tardanzas = planilla.groupby("alumno")["tarde"].sum()
+marcas = planilla.groupby("alumno")["estado"].count()
+
+resumen = pd.DataFrame({"marcas": marcas, "tardanzas": tardanzas})
+print(resumen)
+```
+
+```text
+        marcas  tardanzas
+alumno
+Diaz         6          1
+Gomez        6          1
+Paz          6          0
+Perez        6          1
+```
+
+Y una tabla se ordena por una de sus columnas con `tabla.sort_values("nombre de la columna")`.
+
+<EjercicioPython
+  titulo="El reporte para preceptoría"
+  dificultad="🌶️"
+  sinTraza
+  datos={`${ASISTENCIA}\nplanilla = pd.read_csv("asistencia.csv")\n`}
+  starter={`import pandas as pd\n\n\ndef reporte(planilla):\n    pass\n\n\n# Probalo:\nprint(reporte(planilla))\n`}
+  tests={`import pandas as pd\nr = reporte(pd.read_csv("asistencia.csv"))\nassert r is not None, "reporte no devolvió nada: ¿le falta el return?"\nassert isinstance(r, pd.DataFrame), f"tiene que devolver una tabla, un DataFrame, y devolvió {type(r).__name__}"\nassert list(r.columns) == ["porcentaje", "faltas"], f"las columnas tienen que ser porcentaje y faltas, en ese orden, y son {list(r.columns)}"\nassert set(r.index) == {"Diaz", "Gomez", "Paz", "Perez"}, f"tiene que haber una fila por alumno, con el apellido como índice, y el índice es {list(r.index)}"\nporc = r["porcentaje"].to_dict()\nassert porc == {"Paz": 50.0, "Perez": 83.3, "Diaz": 100.0, "Gomez": 100.0}, f"los porcentajes, redondeados a 1 decimal, tendrían que ser Paz 50.0, Perez 83.3, Diaz 100.0 y Gomez 100.0, y son {porc}"\nfaltas = r["faltas"].to_dict()\nassert faltas == {"Paz": 3, "Perez": 1, "Diaz": 0, "Gomez": 0}, f"las faltas tendrían que ser Paz 3, Perez 1, Diaz 0 y Gomez 0 (los que no faltaron también van, con 0), y son {faltas}"\nassert r["porcentaje"].is_monotonic_increasing, f"las filas tienen que ir del porcentaje más bajo al más alto, y el orden quedó {list(r.index)}"\notra = pd.DataFrame({\n    "fecha": ["2026-11-04"] * 3 + ["2026-11-11"] * 3 + ["2026-11-18"] * 3 + ["2026-11-25"] * 3,\n    "alumno": ["Zoe", "Mia", "Leo"] * 4,\n    "estado": ["A", "P", "P", "A", "T", "P", "P", "A", "P", "A", "P", "P"],\n})\nr2 = reporte(otra)\nassert list(r2.index) == ["Zoe", "Mia", "Leo"], f"con otra planilla, del más bajo al más alto, el orden es Zoe (25%), Mia (75%), Leo (100%), y quedó {list(r2.index)}"\nassert r2["faltas"].to_dict() == {"Zoe": 3, "Mia": 1, "Leo": 0}, f"con otra planilla las faltas son Zoe 3, Mia 1 y Leo 0, y dio {r2['faltas'].to_dict()}"\nprint("¡Reporte listo! En VS Code, con una línea más, sale como planilla para abrir con Excel.")\n`}
+  pistas={[
+    "Las dos columnas, ¿ya las calculaste por separado en otros ejercicios? ¿Qué tienen en común las dos Series que te quedan: qué hay en su índice?",
+    "Para contar las faltas sin que se pierdan los que no faltaron nunca, ¿te sirve la misma idea que con los meses?",
+  ]}
+>
+```python
+reporte(planilla)
+```
+
+```text
+        porcentaje  faltas
+alumno
+Paz           50.0       3
+Perez         83.3       1
+Gomez        100.0       0
+Diaz         100.0       0
+```
+
+Completá `reporte(planilla)`: que devuelva **una tabla** con una fila por alumno (el apellido como
+índice) y dos columnas, en este orden: `porcentaje`, redondeado a 1 decimal, y `faltas`. Las filas
+van del porcentaje más bajo al más alto. Gomez y Diaz empatan, así que entre ellos pueden salir en
+cualquier orden. Y el que no faltó nunca también va, con `0`.
+</EjercicioPython>
+
+## En VS Code, con la base del sistema
+
+Acá la planilla viene de un CSV. En el sistema de verdad, las marcas están en la base de SQLite, y
+pandas las puede leer **directo de la base**, con el mismo SQL que ya sabés:
+
+```python
+import sqlite3
+import pandas as pd
+
+con = sqlite3.connect("asistencias.db")
+planilla = pd.read_sql_query("SELECT fecha, dni, estado FROM marcas", con)
+```
+
+A partir de ahí, todo lo de esta clase anda igual (con el DNI en lugar del apellido). Y para
+llevarle el reporte a preceptoría:
+
+```python
+tabla.to_csv("reporte.csv")    # una planilla que se abre con Excel
+```
+
+Para escribir directamente un archivo de Excel, con formato y todo, está **openpyxl**, que viene
+después en <a href={b + 'mas-alla/aplicaciones/'}>Aplicaciones de Python</a>.
+
+## Para llevar
+
+```python
+import pandas as pd
+
+planilla = pd.read_csv("asistencia.csv")       # el CSV entero, como tabla (DataFrame)
+planilla.head(), len(planilla), planilla.columns
+
+planilla["estado"]                             # una columna (Series)
+planilla["estado"].value_counts()              # cuántas de cada valor
+planilla[planilla["estado"] == "A"]            # las filas que cumplen
+planilla[(cond1) & (cond2)]                    # las dos a la vez, cada una con paréntesis
+planilla["estado"].isin(["P", "T"])            # alguno de varios
+planilla["vino"] = ...                         # una columna nueva
+planilla["fecha"].str[:7]                      # un pedazo del texto, en cada fila
+
+planilla.groupby("alumno")["vino"].mean()      # una cuenta por grupo
+serie.round(1), serie.sort_values(), serie.index, serie.to_dict()
+pd.DataFrame({"col1": serie1, "col2": serie2}) # una tabla con tus columnas
+```
+
+- Una tabla es un **DataFrame**; una columna sola, una **Series**.
+- Comparar una columna da `True` y `False`: entre corchetes **filtran filas**, y sumados **cuentan**.
+- `groupby` es *separá en grupos y hacé la cuenta en cada uno*: el reemplazo del diccionario de
+  contadores.
+- Si filtrás antes de agrupar, los grupos que quedan vacíos **desaparecen**.

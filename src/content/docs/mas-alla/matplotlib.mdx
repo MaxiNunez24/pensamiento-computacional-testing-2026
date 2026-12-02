@@ -1,0 +1,599 @@
+---
+title: "matplotlib: gráficos con Python"
+description: "Primero los datos, después la imagen que los cuenta: la asistencia del curso, las faltas de cada mes y las ventas del catálogo, en gráficos que se guardan como imagen. Se hace en VS Code."
+---
+
+import OpcionMultiple from '../../../components/OpcionMultiple.astro';
+
+export const b = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+
+:::caution[Esta clase se hace en VS Code, no acá]
+Los gráficos de matplotlib se abren **en su propia ventana** y se guardan como **imagen** en tu
+compu. Por eso esta clase se hace **en tu compu, con VS Code**: acá leés y copiás, y allá lo
+ejecutás.
+:::
+
+## El problema
+
+A fin de año, la dirección pregunta: **¿cómo vino la asistencia del curso este año?** La
+preceptoría tiene los números, mes por mes:
+
+| Mar | Abr | May | Jun | Jul | Ago | Sep | Oct | Nov |
+|---|---|---|---|---|---|---|---|---|
+| 92 % | 90 % | 87 % | 81 % | 78 % | 84 % | 88 % | 86 % | 83 % |
+
+Están todos ahí, y sin embargo cuesta contestar cosas simples. ¿En qué mes se cayó? ¿Se
+recuperó? ¿Cuántos meses estuvo por debajo del **85 %**, que es lo mínimo para quedar regular?
+Para saberlo hay que leer número por número y compararlos de cabeza.
+
+Con un gráfico, esas tres respuestas se ven **en un segundo**. Para eso está **matplotlib**, la
+librería de gráficos que usa todo el mundo en Python. Y el orden de trabajo es siempre el mismo:
+**primero los datos, después la imagen que los cuenta**.
+
+## Preparar VS Code
+
+Hay que instalar **`matplotlib`**, con un entorno virtual como en
+<a href={b + 'clases/bot-siges/#el-entorno-virtual'}>el bot del SiGeS</a>.
+
+1. Creá una carpeta nueva, por ejemplo `graficos`, y abrila con **File → Open Folder**.
+2. Abrí la terminal (**Terminal → New Terminal**) y armá el entorno virtual:
+
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
+
+   La línea de la terminal tiene que empezar con **`(.venv)`**.
+3. Con el `(.venv)` a la vista, instalá la librería:
+
+   ```bash
+   pip install matplotlib
+   ```
+
+   Tarda un poco: baja también un par de librerías que matplotlib usa por dentro.
+4. Creá un archivo `asistencia.py`. Lo ejecutás con el **▶** de arriba a la derecha.
+
+:::caution[Si dice que "la ejecución de scripts está deshabilitada"]
+Es PowerShell, que por seguridad no deja correr el archivo de activación. No hace falta cambiar
+nada de la compu: en la terminal, tocá la flechita al lado del **+** y elegí **Command Prompt**.
+Ahí `.venv\Scripts\activate` anda sin problema.
+:::
+
+:::note[Si dice `ModuleNotFoundError: No module named 'matplotlib'`]
+El ▶ está usando el Python de la compu y no el del entorno virtual. Apretá `Ctrl+Shift+P`,
+escribí **Python: Select Interpreter** y elegí el que dice **`.venv`**. Después volvé a tocar el
+▶.
+:::
+
+:::danger[Nunca le pongas `matplotlib.py` a tu archivo]
+Igual que con Tkinter: si tu archivo se llama como la librería, Python se importa **tu archivo**
+y nada anda. Ponele `asistencia.py`, `ventas.py`, `reporte.py`.
+:::
+
+## Tu primer gráfico
+
+Copiá esto en `asistencia.py` y tocá el ▶:
+
+```python
+import matplotlib.pyplot as plt
+
+meses = ["Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov"]
+asistencia = [92, 90, 87, 81, 78, 84, 88, 86, 83]
+
+plt.plot(meses, asistencia)
+plt.show()
+```
+
+Se abre una ventana con una línea que baja hasta julio y después se recupera. Ya se ve lo que en
+la tabla costaba encontrar.
+
+| Línea | Qué hace |
+|---|---|
+| `import matplotlib.pyplot as plt` | Trae la parte de matplotlib que dibuja, con el apodo `plt`. Así lo escribe todo el mundo |
+| `plt.plot(meses, asistencia)` | Dibuja una línea. La **primera lista** va abajo, en el eje horizontal, y la **segunda** da la altura de cada punto |
+| `plt.show()` | Abre la ventana con el gráfico. El programa se queda esperando hasta que la cerrás |
+
+Las dos listas van **de a pares**: el primer mes con el primer número, el segundo con el segundo.
+Lo mismo que hacía `zip`.
+
+:::tip[La ventana trae herramientas]
+Abajo (o arriba) de la ventana hay una barrita: la **lupa** sirve para acercarte a una parte, la
+**casita** vuelve a como estaba, y el **disquete** guarda el gráfico como imagen. Más adelante lo
+vamos a guardar desde el código.
+:::
+
+<OpcionMultiple titulo="Chequeo: las dos listas" opciones={[
+  { texto: "Un error: matplotlib no sabe con qué mes va cada número.", correcta: true, explicacion: "Exacto. Dice ValueError: x and y must have same first dimension. Las dos listas tienen que tener la misma cantidad de elementos, porque van de a pares." },
+  { texto: "Dibuja los 8 puntos y deja el último mes vacío.", explicacion: "Sería lo cómodo, pero matplotlib no adivina cuál falta: podría ser cualquiera. Prefiere avisar con un error." },
+  { texto: "Repite el último número para completar.", explicacion: "No inventa datos. Si las listas no tienen el mismo largo, tira un ValueError." },
+]}>
+Si a la lista `asistencia` le borrás un número y queda con 8, pero `meses` sigue con 9, ¿qué pasa
+al ejecutar?
+</OpcionMultiple>
+
+## Que se entienda solo
+
+Un gráfico sin título ni ejes obliga a que alguien lo explique. Si lo vas a mandar por WhatsApp a
+la dirección, tiene que **entenderse solo**. Cambiá el programa por este:
+
+```python
+import matplotlib.pyplot as plt
+
+meses = ["Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov"]
+asistencia = [92, 90, 87, 81, 78, 84, 88, 86, 83]
+
+plt.plot(meses, asistencia, marker="o")
+plt.axhline(85, color="red", linestyle="--", label="Mínimo: 85 %")
+
+plt.title("Asistencia del curso, mes por mes")
+plt.xlabel("Mes")
+plt.ylabel("Asistencia (%)")
+plt.ylim(0, 100)
+plt.legend()
+plt.grid(alpha=0.3)
+
+plt.show()
+```
+
+| Lo nuevo | Qué hace |
+|---|---|
+| `marker="o"` | Un puntito en cada dato, así se ve dónde está cada mes |
+| `plt.axhline(85, ...)` | Una línea **horizontal** a la altura 85, de punta a punta. `linestyle="--"` la hace punteada |
+| `label="..."` | El nombre de esa línea, para la leyenda |
+| `plt.title`, `plt.xlabel`, `plt.ylabel` | El título y el nombre de cada eje |
+| `plt.ylim(0, 100)` | El eje vertical va de 0 a 100 |
+| `plt.legend()` | El cuadrito que dice qué es cada línea (usa los `label`) |
+| `plt.grid(alpha=0.3)` | Una cuadrícula suave de fondo. `alpha` es la transparencia: 0 invisible, 1 sólida |
+
+Ahora sí: los meses que quedan **abajo de la línea roja** son los que estuvieron por debajo del
+85 %. Contalos en el gráfico.
+
+Los colores se escriben en inglés (`"red"`, `"green"`, `"blue"`, `"orange"`, `"gray"`) o con un
+código como en CSS (`"#ff4d6d"`).
+
+### La escala también cuenta una historia
+
+Borrá la línea `plt.ylim(0, 100)` y ejecutá de nuevo. El gráfico es **el mismo** con los mismos
+números, pero la caída de julio parece un derrumbe.
+
+<OpcionMultiple titulo="Chequeo: la escala" opciones={[
+  { texto: "Porque sin ylim matplotlib arranca el eje cerca del valor más bajo (78), y una diferencia de 14 puntos ocupa todo el alto.", correcta: true, explicacion: "Exacto. matplotlib acomoda el eje para que los datos llenen el dibujo. Sirve para ver diferencias chicas, pero exagera. Con el eje desde 0, la caída se ve de su tamaño real." },
+  { texto: "Porque sin ylim los números cambian.", explicacion: "Los números son los mismos: es la misma lista. Lo que cambia es dónde empieza el eje vertical." },
+  { texto: "Porque ylim agranda los puntos.", explicacion: "ylim no toca los puntos: solo dice desde dónde hasta dónde va el eje vertical." },
+]}>
+¿Por qué sin `plt.ylim(0, 100)` la caída parece mucho más grande?
+</OpcionMultiple>
+
+Ninguna de las dos versiones miente: muestran lo mismo con distinta lupa. Pero cuando hagas un
+gráfico para que otro decida algo, **pensá desde dónde arranca el eje**. Es uno de los trucos más
+viejos para exagerar una noticia.
+
+## Ahora vos: las faltas de cada mes
+
+Archivo nuevo, `faltas.py`, con estos datos:
+
+```python
+meses = ["Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov"]
+faltas = [12, 18, 25, 41, 30, 22, 15, 19, 27]
+```
+
+Acá no interesa cómo **evoluciona** una cosa sino **comparar** cantidades: para eso va mejor un
+gráfico de **barras**. Se hace igual que la línea, cambiando `plt.plot` por **`plt.bar`**.
+
+**Lo que tiene que salir:** una ventana con nueve barras **naranjas**, una por mes, con el título
+**Faltas por mes** y el eje vertical que diga **Faltas**. La barra de junio tiene que ser la más
+alta de todas.
+
+<details>
+<summary>💡 Pista</summary>
+
+¿Qué cosas del gráfico de asistencia te sirven tal cual, y cuáles no tienen sentido acá? Por
+ejemplo: ¿hay un mínimo de faltas que marcar con una línea? ¿Y el `marker`, en una barra?
+
+</details>
+
+**Para el que quiera más:** que cada barra tenga su número arriba. `plt.bar` devuelve las barras
+que dibujó: guardalas en una variable y pasásela a `plt.bar_label(...)`.
+
+## Un gráfico para cada pregunta
+
+El tipo de gráfico no se elige por gusto: depende de **qué pregunta** querés contestar.
+
+| Pregunta | Gráfico | Cómo se pide |
+|---|---|---|
+| ¿Cómo **cambió** algo con el tiempo? | Línea | `plt.plot(x, y)` |
+| ¿Quién tiene **más** y quién **menos**? | Barras | `plt.bar(nombres, valores)` |
+| Lo mismo, con nombres largos o muchos | Barras acostadas | `plt.barh(nombres, valores)` |
+| ¿Qué **parte** del total es cada cosa? | Torta | `plt.pie(valores, labels=nombres)` |
+
+Por ejemplo, cómo se repartió la asistencia de un viernes:
+
+```python
+import matplotlib.pyplot as plt
+
+estados = ["Presentes", "Tarde", "Ausentes"]
+cantidades = [21, 3, 6]
+
+plt.pie(cantidades, labels=estados, autopct="%1.0f%%")
+plt.title("Asistencia del viernes")
+plt.show()
+```
+
+`autopct="%1.0f%%"` escribe adentro de cada porción su porcentaje, sin decimales. Es una forma de
+dar formato más vieja que los f-strings: copiala así.
+
+:::tip[Con la torta, poquitas porciones]
+La torta sirve con dos, tres, cuatro partes. Con diez porciones nadie distingue cuál es más
+grande que cuál: ahí van mejor las barras.
+:::
+
+<OpcionMultiple titulo="Chequeo: qué gráfico" opciones={[
+  { texto: "Barras: son cantidades de cosas distintas que se quieren comparar.", correcta: true, explicacion: "Exacto. Alfajores, velas y tazas no van una después de la otra en el tiempo: son categorías. Las barras dejan ver de un vistazo cuál vendió más." },
+  { texto: "Línea: así se ve cómo subieron las ventas.", explicacion: "Una línea une puntos que van uno después del otro, como los meses. Entre alfajores y velas no hay un orden: la línea sugeriría que algo sube o baja, y no es así." },
+  { texto: "Torta, con una porción por producto.", explicacion: "Podría servir si fueran pocos productos y te importara qué parte del total es cada uno. Para comparar quién vendió más, las barras son más claras." },
+]}>
+Querés mostrar **cuántas unidades se vendieron de cada producto** en la Expo. ¿Qué gráfico
+conviene?
+</OpcionMultiple>
+
+## Guardar la imagen
+
+Para mandar el gráfico por WhatsApp o ponerlo en un informe, lo guardás como imagen con
+**`plt.savefig`**. Agregalo al programa de la torta, **antes** del `plt.show()`:
+
+```python
+plt.savefig("viernes.png", dpi=150, bbox_inches="tight")
+plt.show()
+```
+
+| Parte | Qué hace |
+|---|---|
+| `"viernes.png"` | El nombre del archivo. Queda en la carpeta del proyecto, al lado de tu `.py` |
+| `dpi=150` | La calidad: más alto, más nítido y más pesado. 150 alcanza para casi todo |
+| `bbox_inches="tight"` | Recorta el blanco que sobra alrededor, y evita que se corten los textos largos |
+
+Mirá la carpeta en VS Code: apareció `viernes.png`. Abrilo.
+
+<OpcionMultiple titulo="Chequeo: el orden" opciones={[
+  { texto: "Una imagen en blanco: al cerrar la ventana el gráfico se borra, y savefig guarda un gráfico nuevo, vacío.", correcta: true, explicacion: "Exacto. plt.show() espera a que cierres la ventana y, cuando la cerrás, el gráfico se descarta. Por eso savefig va siempre ANTES de show." },
+  { texto: "Lo mismo: el orden no importa.", explicacion: "Sí importa. Probalo: la imagen queda vacía, porque cuando savefig se ejecuta el gráfico ya no existe." },
+  { texto: "Un error, porque el archivo ya existe.", explicacion: "Si el archivo ya existe, savefig lo reemplaza sin avisar. El problema del orden es otro: el gráfico ya se borró al cerrar la ventana." },
+]}>
+¿Qué pasa si ponés `plt.savefig(...)` **después** de `plt.show()`?
+</OpcionMultiple>
+
+:::note[¿Y si no quiero que se abra la ventana?]
+Si solo querés el archivo, por ejemplo en un programa que arma el informe solo, dejá el
+`savefig` y borrá el `show`. El gráfico se guarda y el programa termina sin esperar a nadie.
+:::
+
+## Primero los datos: las ventas del catálogo
+
+Hasta ahora los números estaban escritos en el programa. En la vida real **vienen de algún
+lado**: una planilla, una base de datos, una API. Y casi nunca vienen listos para graficar: antes
+hay que **contarlos, sumarlos, agruparlos**. Esa parte es Python común, de la que ya sabés.
+
+Los emprendimientos del curso anotaron sus ventas de la semana de la Expo en una planilla. Creá en
+la carpeta un archivo `ventas.csv` y copiale esto:
+
+```text
+fecha,producto,unidades,precio
+2026-11-09,Alfajores,12,1500
+2026-11-09,Velas,3,4500
+2026-11-10,Llaveros,8,2000
+2026-11-10,Alfajores,20,1500
+2026-11-11,Tazas,2,7000
+2026-11-11,Jabones,6,2500
+2026-11-12,Velas,4,4500
+2026-11-12,Alfajores,15,1500
+2026-11-13,Alfajores,40,1500
+2026-11-13,Velas,9,4500
+2026-11-13,Llaveros,22,2000
+2026-11-13,Tazas,5,7000
+2026-11-13,Jabones,14,2500
+2026-11-14,Llaveros,5,2000
+2026-11-14,Jabones,3,2500
+```
+
+Cada fila es **una venta**: el mismo producto aparece varias veces, en distintos días.
+
+**Ejercicio:** hacé `ventas.py`, que diga **cuánta plata juntó cada producto** en toda la semana,
+la muestre en la terminal y la grafique en barras, guardando el gráfico en `ventas.png`.
+
+**Lo que tiene que salir** en la terminal:
+
+```text
+Alfajores: $130500
+Velas: $72000
+Llaveros: $70000
+Tazas: $49000
+Jabones: $57500
+```
+
+Y una ventana con cinco barras, con el título **Lo recaudado por producto**, donde la de
+alfajores le saca ventaja a todas.
+
+Dividilo en las dos partes de siempre, y ejecutá después de cada una:
+
+1. **Los datos.** Leer el CSV con `csv.DictReader`, como en
+   <a href={b + 'clases/bot-siges/'}>el bot</a>, y armar un diccionario `producto → plata`. Mostrarlo.
+2. **La imagen.** Recién cuando los números de la terminal están bien, el gráfico.
+
+<details>
+<summary>💡 Pista para los datos</summary>
+
+Cada fila trae unidades y precio, pero vos querés plata. ¿Qué cuenta hacés con esos dos? ¿Y en
+qué tipo de dato vienen del CSV, antes de poder multiplicarlos?
+
+</details>
+
+<details>
+<summary>💡 Pista para juntar por producto</summary>
+
+Los alfajores aparecen en cuatro filas. Cuando llegás a la segunda, ¿qué tiene que pasar con lo
+que ya habías anotado de la primera? ¿Y qué hacés si es la primera vez que aparece ese producto?
+En la clase de diccionarios contaste cosas por categoría: es lo mismo.
+
+</details>
+
+<details>
+<summary>💡 Pista para la imagen</summary>
+
+`plt.bar` quiere dos listas: los nombres y las alturas. ¿Qué parte del diccionario tiene los
+nombres, y cuál las alturas?
+
+</details>
+
+**Para el que quiera más:** que las barras salgan **ordenadas de mayor a menor**. `sorted` ya lo
+conocés, pero así ordena los productos por nombre: ¿cómo le decís que los ordene por lo que
+juntaron? Buscá qué hace `sorted(..., key=...)`.
+
+## Colores que avisan
+
+Una barra puede tener **un color distinto cada una**: en vez de `color="orange"`, le pasás **una
+lista de colores**, uno por barra, en el mismo orden que los datos.
+
+```python
+plt.bar(["A", "B", "C"], [5, 8, 3], color=["green", "red", "green"])
+```
+
+**Ejercicio:** archivo `por_estudiante.py`, con estos datos:
+
+```python
+estudiantes = ["Est. 01", "Est. 02", "Est. 03", "Est. 04", "Est. 05", "Est. 06", "Est. 07", "Est. 08"]
+porcentajes = [96, 88, 72, 91, 84, 100, 79, 86]
+```
+
+**Lo que tiene que salir:** una barra por estudiante, **verde** si llega al 85 % y **roja** si
+no, con una línea gris punteada en el 85 y el eje de 0 a 100. Tienen que quedar en rojo **Est. 03,
+Est. 05 y Est. 07**.
+
+Los nombres de abajo se pisan entre ellos: `plt.xticks(rotation=45)` los inclina.
+
+<details>
+<summary>💡 Pista</summary>
+
+La lista de colores no la escribas a mano: si mañana cambia un porcentaje, tendrías que
+acordarte de cambiar el color. ¿Cómo la armarías mirando cada porcentaje, uno por uno? ¿Con qué
+empieza la lista antes de mirar el primero?
+
+</details>
+
+## Dos gráficos en una imagen
+
+Para un informe, a veces conviene poner **dos gráficos lado a lado**. Para eso hay otra forma de
+usar matplotlib, que se parece a lo que viste en POO:
+
+```python
+import matplotlib.pyplot as plt
+
+meses = ["Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov"]
+asistencia = [92, 90, 87, 81, 78, 84, 88, 86, 83]
+faltas = [12, 18, 25, 41, 30, 22, 15, 19, 27]
+
+fig, (izq, der) = plt.subplots(1, 2, figsize=(12, 4))
+
+izq.plot(meses, asistencia, marker="o")
+izq.axhline(85, color="red", linestyle="--")
+izq.set_title("Asistencia (%)")
+izq.set_ylim(0, 100)
+
+der.bar(meses, faltas, color="orange")
+der.set_title("Faltas")
+
+fig.suptitle("El curso en 2026")
+fig.savefig("curso.png", dpi=150, bbox_inches="tight")
+plt.show()
+```
+
+- **`plt.subplots(1, 2)`** arma una imagen con **1 fila y 2 columnas** de gráficos.
+  `figsize=(12, 4)` es el tamaño, ancho por alto (en pulgadas, no en píxeles).
+- Devuelve **dos cosas**: la imagen entera (`fig`) y los dos gráficos (`izq` y `der`). Se
+  desarman en la misma línea, como hacías con las tuplas.
+- `izq` y `der` son **objetos**: cada uno sabe dibujarse con sus métodos. `izq.plot(...)` dibuja
+  en el de la izquierda, `der.bar(...)` en el de la derecha.
+
+Casi todo se llama igual que antes, salvo un detalle: lo que con `plt` era `title`, `xlabel`,
+`ylabel`, `ylim`, en un objeto lleva **`set_`** adelante:
+
+| Con `plt` | Con un gráfico (`izq`, `der`) |
+|---|---|
+| `plt.title("...")` | `izq.set_title("...")` |
+| `plt.xlabel("...")` | `izq.set_xlabel("...")` |
+| `plt.ylim(0, 100)` | `izq.set_ylim(0, 100)` |
+| `plt.plot`, `plt.bar`, `plt.axhline` | `izq.plot`, `izq.bar`, `izq.axhline` (iguales) |
+
+<OpcionMultiple titulo="Chequeo: dónde dibuja" opciones={[
+  { texto: "En el de la izquierda, porque es un método de izq.", correcta: true, explicacion: "Exacto. Cada gráfico es un objeto, y lo que le pedís a izq se dibuja en izq. No importa en qué orden escribas las líneas." },
+  { texto: "En el de la derecha, porque es el último que se usó.", explicacion: "Eso pasaría con plt, que dibuja en el gráfico 'actual'. Con los objetos no hay dudas: izq.bar dibuja en izq." },
+  { texto: "En los dos.", explicacion: "Cada objeto es un gráfico distinto. Para dibujar en los dos tenés que pedírselo a cada uno." },
+]}>
+Si después de `der.set_title("Faltas")` agregás `izq.bar(meses, faltas)`, ¿dónde aparecen las
+barras?
+</OpcionMultiple>
+
+## Manos a la obra: el reporte del curso
+
+Ahora todo junto, con datos que se parecen a los de verdad: **la asistencia de septiembre a
+noviembre**, clase por clase, como la guardaría el sistema.
+
+Primero, la planilla. Creá `generar_asistencia.py`, copiale esto y ejecutalo **una vez**:
+
+```python
+import csv
+import random
+from datetime import date, timedelta
+
+random.seed(400)
+
+estudiantes = [
+    "Est. 01", "Est. 02", "Est. 03", "Est. 04", "Est. 05", "Est. 06",
+    "Est. 07", "Est. 08", "Est. 09", "Est. 10", "Est. 11", "Est. 12",
+]
+chance_de_faltar = [0.02, 0.05, 0.25, 0.08, 0.12, 0.03, 0.30, 0.10, 0.06, 0.18, 0.04, 0.15]
+
+with open("asistencia.csv", "w", encoding="utf-8", newline="") as archivo:
+    escritor = csv.writer(archivo)
+    escritor.writerow(["fecha", "estudiante", "estado"])
+    fecha = date(2026, 9, 1)
+    while fecha <= date(2026, 11, 30):
+        if fecha.weekday() == 2 or fecha.weekday() == 4:
+            for estudiante, chance in zip(estudiantes, chance_de_faltar):
+                azar = random.random()
+                if azar < chance:
+                    estado = "A"
+                elif azar < chance + 0.05:
+                    estado = "T"
+                else:
+                    estado = "P"
+                escritor.writerow([fecha.isoformat(), estudiante, estado])
+        fecha = fecha + timedelta(days=1)
+
+print("Listo: se armó asistencia.csv")
+```
+
+No hace falta que lo entiendas entero: inventa la asistencia de 12 estudiantes, todos los
+miércoles y viernes, y la guarda en `asistencia.csv`. `random.seed(400)` hace que el azar salga
+**siempre igual**, así a todos nos dan los mismos números. Abrí el CSV para ver cómo quedó:
+
+```text
+fecha,estudiante,estado
+2026-09-02,Est. 01,P
+2026-09-02,Est. 02,P
+2026-09-02,Est. 03,P
+...
+```
+
+Una fila por estudiante por clase: **P** presente, **T** tarde, **A** ausente. Como en el
+sistema, **la T cuenta como que vino**.
+
+**El ejercicio:** hacé `reporte.py`, que lea `asistencia.csv` y:
+
+- Muestre en la terminal **las faltas de cada mes** y **quiénes están por debajo del 85 %** en
+  todo el período, con un decimal.
+- Arme **una imagen con dos gráficos**: a la izquierda, las faltas por mes en barras; a la
+  derecha, el porcentaje de cada estudiante en **barras acostadas** (`barh`), verdes o rojas
+  según el 85 %, con una línea en el 85.
+- La guarde como `reporte.png`.
+
+**Lo que tiene que salir** en la terminal:
+
+```text
+Faltas por mes: {'Sep': 7, 'Oct': 15, 'Nov': 9}
+Por debajo del 85 %:
+    Est. 03: 76.9 %
+    Est. 05: 84.6 %
+    Est. 07: 73.1 %
+    Est. 10: 80.8 %
+```
+
+Andá por partes, y ejecutá después de cada una:
+
+1. Leer el CSV y contar las faltas de cada mes. Mostrarlas.
+2. Contar, por estudiante, cuántas clases tuvo y a cuántas vino. Calcular los porcentajes y
+   mostrar los que no llegan.
+3. Los dos gráficos, primero sin colores.
+4. Los colores, la línea del 85 y el `savefig`.
+
+<details>
+<summary>💡 Pista para el paso 1</summary>
+
+La fecha viene como texto, `"2026-10-14"`. ¿Qué pedazo de ese texto te dice el mes? ¿Y cómo
+pasás de `"10"` a `"Oct"` sin escribir un `if` por cada mes?
+
+</details>
+
+<details>
+<summary>💡 Pista para el paso 2</summary>
+
+Para el porcentaje necesitás dos números por estudiante. ¿Cuántos diccionarios te conviene ir
+llenando mientras recorrés el archivo? ¿Qué cuenta como "vino": solo la P?
+
+</details>
+
+<details>
+<summary>💡 Pista para el paso 3</summary>
+
+Mirá el ejemplo de "Dos gráficos en una imagen". ¿Qué cambia si el de la derecha es `barh` en vez
+de `bar`? ¿La línea del 85, ahora, es horizontal o vertical?
+
+</details>
+
+<OpcionMultiple titulo="Chequeo: el 84,6" opciones={[
+  { texto: "Verde, y está mal: 84,6 no llega al 85, pero redondeado da 85.", correcta: true, explicacion: "Exacto. Por eso conviene comparar con el número entero, sin redondear, y redondear solo para mostrar. En la asistencia esa décima es la diferencia entre quedar regular o no." },
+  { texto: "Roja, porque 84,6 es menos que 85.", explicacion: "Lo sería si comparás el número sin redondear. Pero si primero hacés round y después comparás, round(84.6) da 85, y 85 >= 85 es True." },
+  { texto: "Da error, porque round no anda con decimales.", explicacion: "round anda perfecto: round(84.6) da 85. Justamente ese es el problema." },
+]}>
+Est. 05 vino a 22 de 26 clases: 84,6 %. Si calculás `porcentaje = round(22 * 100 / 26)` y
+después preguntás `if porcentaje >= 85`, ¿de qué color sale su barra?
+</OpcionMultiple>
+
+### Para el que quiera más
+
+- **Los datos del sistema.** Si tu sistema de asistencias guarda en SQLite, no hace falta el CSV:
+  con un `SELECT` traés las mismas filas, y el resto del programa queda igual. Eso es lo bueno de
+  separar **los datos** de **la imagen**.
+- **Los datos con pandas.** Si hiciste la optativa de <a href={b + 'mas-alla/pandas/'}>pandas</a>,
+  los dos primeros pasos del reporte salen con pocas líneas. La imagen se arma igual: a
+  matplotlib le das las listas, vengan de donde vengan.
+- **El mes con más faltas, marcado.** Que esa barra salga de otro color. ¿Cómo sabés cuál es?
+- **La evolución de un estudiante.** Pedí un nombre con `input` y graficá su porcentaje mes por
+  mes, en línea, con la del 85.
+- **Las ventas por día.** Con `ventas.csv`, cuánto se juntó cada día de la semana de la Expo. ¿Qué
+  tipo de gráfico conviene ahora: barras o línea?
+
+## Para llevar
+
+```python
+import matplotlib.pyplot as plt
+
+plt.plot(x, y, marker="o")                    # línea: cómo cambia algo con el tiempo
+plt.bar(nombres, valores, color="orange")     # barras: comparar cantidades
+plt.barh(nombres, valores, color=colores)     # barras acostadas (un color por barra)
+plt.pie(valores, labels=nombres, autopct="%1.0f%%")   # torta: partes de un total
+
+plt.axhline(85, color="red", linestyle="--")  # línea horizontal (axvline: vertical)
+plt.title("Título")
+plt.xlabel("Eje de abajo")
+plt.ylabel("Eje del costado")
+plt.ylim(0, 100)                              # desde dónde hasta dónde va el eje
+plt.xticks(rotation=45)                       # inclinar los nombres de abajo
+plt.legend()                                  # usa los label="..."
+
+plt.savefig("grafico.png", dpi=150, bbox_inches="tight")   # SIEMPRE antes de show
+plt.show()
+
+fig, (izq, der) = plt.subplots(1, 2, figsize=(12, 4))      # dos gráficos lado a lado
+izq.set_title("...")                          # con objetos, title → set_title
+```
+
+- Se hace en **VS Code**, con un entorno virtual y `pip install matplotlib`.
+- **Primero los datos, después la imagen.** Revisá los números en la terminal antes de graficar.
+- El tipo de gráfico sale de **la pregunta**: ¿cómo cambió? línea. ¿Quién más? barras.
+- Fijate **desde dónde arranca el eje**: cambia la historia que cuenta el gráfico.
+- Compará con el número **sin redondear**. Redondeá solo para mostrar.
+
+:::tip[Seguí con: yfinance]
+En <a href={b + 'mas-alla/yfinance/'}>yfinance</a> los datos no los escribís vos ni los inventa un
+programa: son **cotizaciones de verdad**, bajadas de internet, y las graficás con lo que viste hoy.
+:::

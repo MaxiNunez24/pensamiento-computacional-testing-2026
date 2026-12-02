@@ -1,0 +1,571 @@
+---
+title: "yfinance: cotizaciones de verdad"
+description: "Bajar de Yahoo Finance la historia de una acción, del bitcoin o del dólar, guardarla en un CSV y graficarla con matplotlib. Con plan B por si Yahoo no responde. Se hace en VS Code."
+---
+
+import OpcionMultiple from '../../../components/OpcionMultiple.astro';
+
+export const b = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+
+:::caution[Esta clase se hace en VS Code, no acá]
+yfinance tiene que conectarse a Yahoo desde tu compu, y el navegador no deja que la plataforma lo
+haga. Por eso esta clase se hace **en tu compu, con VS Code**: acá leés y copiás, y allá lo
+ejecutás. Necesitás **internet** (y si no hay, está el plan B).
+:::
+
+:::danger[Esto no es un consejo de inversión]
+Usamos cotizaciones porque son **datos reales, públicos y que cambian todos los días**: ideales
+para practicar. Nada de esta clase te dice qué comprar ni qué vender, y que algo haya subido en
+los últimos meses no dice nada de lo que va a pasar mañana.
+:::
+
+## El problema
+
+En <a href={b + 'mas-alla/apis/'}>APIs</a> le pediste a internet **el dólar de hoy**: un número.
+Pero muchas preguntas no se contestan con el número de hoy sino con **la historia**: ¿cómo se
+movió la acción de YPF en los últimos seis meses? ¿El bitcoin subió o bajó este año? ¿Cuál de dos
+empresas creció más?
+
+**Yahoo Finance** guarda, día por día, la historia de miles de acciones, monedas y
+criptomonedas. Y **yfinance** es una librería que trae esa historia a Python en una línea. Lo que
+sigue después ya lo sabés hacer: guardarlo en un **CSV**, recorrerlo con un `for` y graficarlo con
+<a href={b + 'mas-alla/matplotlib/'}>matplotlib</a>.
+
+:::caution[yfinance no es oficial: a veces falla]
+Yahoo **no tiene una API oficial gratuita**. yfinance la arma leyendo lo mismo que muestra la
+página de Yahoo, y eso trae dos problemas:
+
+- **Cuando Yahoo cambia algo, yfinance deja de andar** unos días, hasta que la arreglan. Casi
+  siempre se soluciona actualizándola: `pip install --upgrade yfinance`.
+- **Si hacés muchísimos pedidos seguidos, Yahoo te frena** un rato.
+
+Por eso, en esta clase **todo se trabaja desde un CSV guardado**, y si Yahoo no contesta hay un
+**plan B**: un CSV de ejemplo con el mismo formato, para seguir la clase igual.
+:::
+
+## Preparar VS Code
+
+1. Creá una carpeta nueva, por ejemplo `cotizaciones`, y abrila con **File → Open Folder**.
+2. Abrí la terminal (**Terminal → New Terminal**) y armá el entorno virtual, como en
+   <a href={b + 'clases/bot-siges/#el-entorno-virtual'}>el bot del SiGeS</a>:
+
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
+
+   La línea de la terminal tiene que empezar con **`(.venv)`**.
+3. Con el `(.venv)` a la vista, instalá las dos librerías:
+
+   ```bash
+   pip install yfinance matplotlib
+   ```
+
+   **Tarda**: yfinance trae con ella otras librerías grandes (pandas y numpy). Esperá a que vuelva
+   a aparecer la línea con `(.venv)`.
+4. Creá un archivo `primero.py`. Lo ejecutás con el **▶** de arriba a la derecha.
+
+:::caution[Si dice que "la ejecución de scripts está deshabilitada"]
+Es PowerShell, que por seguridad no deja correr el archivo de activación. No hace falta cambiar
+nada de la compu: en la terminal, tocá la flechita al lado del **+** y elegí **Command Prompt**.
+Ahí `.venv\Scripts\activate` anda sin problema.
+:::
+
+:::note[Si dice `ModuleNotFoundError: No module named 'yfinance'`]
+El ▶ está usando el Python de la compu y no el del entorno virtual. Apretá `Ctrl+Shift+P`,
+escribí **Python: Select Interpreter** y elegí el que dice **`.venv`**. Después volvé a tocar el
+▶.
+:::
+
+## Qué es un ticker
+
+Cada cosa que cotiza tiene un **código corto**, el **ticker**. Algunos para probar:
+
+| Ticker | Qué es | En qué moneda |
+|---|---|---|
+| `KO` | Coca-Cola, en la bolsa de Nueva York | Dólares |
+| `MELI` | Mercado Libre, en Nueva York | Dólares |
+| `YPF` | YPF, en Nueva York | Dólares |
+| `GGAL` | Banco Galicia, en Nueva York | Dólares |
+| `GGAL.BA` | Banco Galicia, en la bolsa de **Buenos Aires** | **Pesos** |
+| `BTC-USD` | Bitcoin | Dólares |
+| `ARS=X` | El dólar oficial | Pesos por dólar |
+
+Si buscás una empresa en [finance.yahoo.com](https://finance.yahoo.com/), el ticker es el código
+que aparece al lado del nombre. Los que terminan en **`.BA`** son de la bolsa de Buenos Aires.
+
+## Tu primer pedido
+
+Copiá esto en `primero.py` y ejecutalo:
+
+```python
+import yfinance as yf
+
+accion = yf.Ticker("KO")
+historial = accion.history(period="1mo")
+print(historial)
+print(len(historial), "días")
+```
+
+Sale algo así (con otros números, porque son los de hoy):
+
+```text
+                                Open       High  ...  Dividends  Stock Splits
+Date                                             ...
+2026-11-02 00:00:00-05:00  93.759173  95.728238  ...       0.00           0.0
+2026-11-03 00:00:00-05:00  94.355851  94.962482  ...       0.00           0.0
+...
+2026-12-02 00:00:00-05:00  94.500000  95.349998  ...       0.00           0.0
+
+[22 rows x 7 columns]
+22 días
+```
+
+| Línea | Qué hace |
+|---|---|
+| `yf.Ticker("KO")` | Un **objeto** que representa a Coca-Cola en Yahoo |
+| `.history(period="1mo")` | Le pide a Yahoo la historia del último mes |
+| `len(historial)` | Cuántas filas vinieron: una por día |
+
+Lo que devuelve `history` es una **tabla**, con una fila por día y estas columnas:
+
+| Columna | Qué es |
+|---|---|
+| `Date` | El día (con la hora y la zona horaria pegadas) |
+| `Open` | El precio con el que **abrió** ese día |
+| `High` / `Low` | El más **alto** y el más **bajo** del día |
+| `Close` | El precio con el que **cerró**. Es el que se usa para graficar |
+| `Volume` | Cuántas acciones se compraron y vendieron ese día |
+
+Esa tabla es de **pandas**, otra librería que yfinance usa por dentro: si hiciste la optativa de
+<a href={b + 'mas-alla/pandas/'}>pandas</a>, es un DataFrame como los de esa clase. Pero no hace
+falta saber pandas: en un ratito la pasamos a un CSV y seguimos con lo que ya conocés.
+
+Para pedir más o menos tiempo, cambiás `period`:
+
+| `period=` | Cuánto trae |
+|---|---|
+| `"5d"` | Los últimos 5 días |
+| `"1mo"`, `"6mo"` | El último mes, los últimos 6 meses |
+| `"1y"`, `"5y"` | El último año, los últimos 5 años |
+| `"max"` | Toda la historia que tenga Yahoo |
+
+<OpcionMultiple titulo="Chequeo: los días que faltan" opciones={[
+  { texto: "Porque la bolsa no abre los fines de semana ni los feriados: esos días no hay precio.", correcta: true, explicacion: "Exacto. Un mes tiene unos 21 o 22 días hábiles. Probá con BTC-USD: el bitcoin se compra y vende todos los días, y ahí sí vienen 30 o 31." },
+  { texto: "Porque Yahoo perdió algunos días.", explicacion: "No falta nada: esos días la bolsa estuvo cerrada, así que no hay precio de apertura ni de cierre." },
+  { texto: "Porque \"1mo\" quiere decir 22 días.", explicacion: "\"1mo\" es un mes de calendario. Lo que pasa es que en ese mes hubo unos 8 días sin bolsa." },
+]}>
+Pediste un mes, `period="1mo"`, y vinieron 22 días. ¿Por qué no 30?
+</OpcionMultiple>
+
+## Guardarlo en un CSV
+
+Pedirle todo a Yahoo cada vez que ejecutás el programa es lento, y si lo hacés muchas veces te
+frena. Mejor: **lo bajás una vez, lo guardás en un CSV y trabajás desde ahí**. La tabla de
+yfinance trae un método que hace justamente eso, `to_csv`.
+
+Archivo nuevo, `bajar.py`:
+
+```python
+import yfinance as yf
+
+ticker = "KO"
+historial = yf.Ticker(ticker).history(period="6mo")
+
+if len(historial) == 0:
+    print(f"Yahoo no devolvió nada de {ticker}. ¿Está bien escrito? ¿Tenés internet?")
+else:
+    historial.to_csv(f"{ticker}.csv")
+    print(f"Guardé {len(historial)} días en {ticker}.csv")
+```
+
+Ejecutalo: aparece `KO.csv` en la carpeta. Abrilo en VS Code:
+
+```text
+Date,Open,High,Low,Close,Volume,Dividends,Stock Splits
+2026-06-02 00:00:00-04:00,77.47870353754979,77.79301847607266,76.85989810998082,77.01705932617188,12533200,0.0,0.0
+...
+```
+
+Es un CSV como el del bot: la primera línea tiene los nombres de las columnas, y después una fila
+por día.
+
+**Probá** cambiar el ticker por uno que no exista, como `"NOEXISTE123"`. yfinance escribe en la
+terminal sus propios avisos (algo como `possibly delisted; no price data found`) y **no se
+rompe**: devuelve una tabla **vacía**. Por eso el `if len(historial) == 0`. Y si no hay internet,
+pasa lo mismo: tabla vacía.
+
+Bajate también los otros que quieras: `GGAL.BA`, `BTC-USD`, `MELI`. Cada uno queda en su CSV.
+
+## Plan B: si Yahoo no anda
+
+Si Yahoo no responde, o no tenés internet, armá **datos de ejemplo** con este programa.
+Creá `generar_ejemplo.py`, copialo y ejecutalo **una vez**:
+
+```python
+import csv
+import random
+from datetime import date, timedelta
+
+random.seed(2059)
+
+
+def generar(nombre, precio):
+    with open(nombre, "w", encoding="utf-8", newline="") as archivo:
+        escritor = csv.writer(archivo)
+        escritor.writerow(["Date", "Open", "High", "Low", "Close", "Volume"])
+        dia = date(2026, 6, 1)
+        while dia <= date(2026, 11, 30):
+            if dia.weekday() < 5:
+                apertura = precio
+                precio = round(precio * (1 + (random.random() - 0.48) * 0.04), 2)
+                alto = round(max(apertura, precio) * 1.01, 2)
+                bajo = round(min(apertura, precio) * 0.99, 2)
+                volumen = random.randint(100000, 900000)
+                escritor.writerow([f"{dia} 00:00:00-03:00", apertura, alto, bajo, precio, volumen])
+            dia = dia + timedelta(days=1)
+    print(f"Listo: {nombre}")
+
+
+generar("EJEMPLO.csv", 50.0)
+generar("EJEMPLO2.csv", 1200.0)
+```
+
+Te deja **`EJEMPLO.csv`** y **`EJEMPLO2.csv`**: seis meses de dos acciones **inventadas**, con
+las mismas columnas que los CSV de Yahoo. Todo lo que sigue anda igual con los de verdad y con
+estos. Hacelo aunque Yahoo te ande: los resultados de los ejercicios están calculados con estos
+dos, así podés comparar.
+
+## Leer el CSV
+
+Desde acá, no importa de dónde salió el CSV: lo leemos con `csv.DictReader`, como en
+<a href={b + 'clases/bot-siges/'}>el bot</a>. De cada fila nos quedamos con dos cosas: **la
+fecha** y **el precio de cierre**.
+
+**Ejercicio:** creá `lectura.py` con una función `leer_cotizaciones(nombre)` que reciba el nombre
+del CSV y **devuelva dos listas**: las fechas y los cierres.
+
+- Cada fecha, como **fecha de verdad** (`date`), no como texto. La columna `Date` trae
+  `"2026-06-01 00:00:00-03:00"`: te sirven solo los primeros 10 caracteres, y
+  `date.fromisoformat` los convierte, como en <a href={b + 'mas-alla/apis/'}>APIs</a>.
+- Cada cierre, como número con **dos decimales**: los de Yahoo vienen con quince.
+
+Abajo de la función, para probarla:
+
+```python
+if __name__ == "__main__":
+    fechas, cierres = leer_cotizaciones("EJEMPLO.csv")
+    print(f"{len(cierres)} días, del {fechas[0]} al {fechas[-1]}")
+    print(f"Primer cierre: {cierres[0]}  Último cierre: {cierres[-1]}")
+```
+
+El `if __name__ == "__main__":` es el de
+<a href={b + 'clases/lo-que-python-hace-por-vos/'}>Lo que Python hace por vos</a>: esas líneas
+corren cuando ejecutás `lectura.py`, pero **no** cuando otro archivo hace
+`from lectura import leer_cotizaciones`. Y eso es lo que vamos a hacer en todos los que siguen.
+
+**Lo que tiene que salir** con `EJEMPLO.csv`:
+
+```text
+131 días, del 2026-06-01 al 2026-11-30
+Primer cierre: 49.88  Último cierre: 54.22
+```
+
+<details>
+<summary>💡 Pista para devolver dos listas</summary>
+
+En la clase de tuplas, una función devolvía el cociente y el resto juntos. ¿Cómo los devolvía, y
+cómo los recibía el que la llamaba?
+
+</details>
+
+<details>
+<summary>💡 Pista para la fecha</summary>
+
+¿Qué viste en APIs para quedarte con un pedazo de un texto? ¿Del carácter cuánto al cuánto
+querés, para tener `"2026-06-01"`?
+
+</details>
+
+<details>
+<summary>💡 Pista para el cierre</summary>
+
+Todo lo que sale de un CSV es texto. ¿Qué función convierte `"77.01705932617188"` en un número
+con coma? ¿Y cuál lo deja con dos decimales?
+
+</details>
+
+## El gráfico
+
+Ahora, la imagen. Archivo `grafico.py`:
+
+```python
+import matplotlib.pyplot as plt
+
+from lectura import leer_cotizaciones
+
+ticker = "EJEMPLO"
+fechas, cierres = leer_cotizaciones(f"{ticker}.csv")
+
+plt.plot(fechas, cierres)
+plt.title(f"{ticker}: los últimos 6 meses")
+plt.ylabel("Precio de cierre")
+plt.xticks(rotation=45)
+plt.grid(alpha=0.3)
+plt.savefig(f"{ticker}.png", dpi=150, bbox_inches="tight")
+plt.show()
+```
+
+Cambiá `"EJEMPLO"` por `"KO"`, `"GGAL.BA"` o cualquiera que hayas bajado, y tenés su gráfico.
+
+<OpcionMultiple titulo="Chequeo: fechas de verdad" opciones={[
+  { texto: "Con texto, matplotlib pone un cartel por cada día (131), todos encimados. Con fechas, sabe que es tiempo y pone solo los meses.", correcta: true, explicacion: "Exacto. A un texto lo trata como un nombre más, igual que \"Alfajores\": le da un lugar y un cartel a cada uno. Con fechas de verdad entiende que van en orden y a qué distancia está cada una." },
+  { texto: "No cambia nada: matplotlib se da cuenta solo.", explicacion: "Probalo: cambiá date.fromisoformat(...) por el texto solo y mirá el eje de abajo. Se vuelve una mancha negra." },
+  { texto: "Con texto da error.", explicacion: "No da error: dibuja igual, pero con 131 carteles encimados abajo, imposibles de leer." },
+]}>
+¿Para qué convertimos la fecha con `date.fromisoformat`, en vez de dejar el texto
+`"2026-06-01"`?
+</OpcionMultiple>
+
+## Ahora vos: el resumen
+
+Archivo `resumen.py`. Usando `leer_cotizaciones`, que muestre del período:
+
+- El **máximo** y el **mínimo**, cada uno **con su fecha**.
+- La **variación**: cuánto subió o bajó, en porcentaje, del primer día al último. Es
+  `(último - primero) * 100 / primero`, con un decimal.
+
+**Lo que tiene que salir** con `EJEMPLO.csv`:
+
+```text
+EJEMPLO, del 2026-06-01 al 2026-11-30
+Máximo: 57.69 (el 2026-10-12)
+Mínimo: 48.04 (el 2026-08-20)
+Variación del período: 8.7 %
+```
+
+<details>
+<summary>💡 Pista para la fecha del máximo</summary>
+
+`max` te da el número, pero no dónde está. Las dos listas van de a pares: el cierre de la
+posición 40 es del día de la posición 40. Entonces, si supieras **en qué posición** está el
+máximo, ¿cómo sacarías su fecha? ¿Qué método de las listas te dice la posición de un valor?
+
+</details>
+
+## Ahora vos: ¿cuál subió más?
+
+Querés comparar dos acciones en el mismo gráfico. Probá graficar `EJEMPLO` y `EJEMPLO2` juntas,
+con dos `plt.plot` seguidos: una vale 50 y la otra 1200, así que la primera queda **aplastada**
+abajo de todo, como una línea recta.
+
+El truco es la **base 100**: dividir cada precio por el del **primer día** y multiplicar por 100.
+Así **las dos arrancan en 100**, y lo que importa es cuánto se mueven desde ahí. Si una termina en
+110, subió un 10 %; si termina en 95, bajó un 5 %.
+
+**Ejercicio:** archivo `comparar.py`, con una función `base_100(cierres)` que devuelva la lista
+nueva (con un decimal), y un gráfico con las dos acciones en base 100, cada una con su nombre en
+la leyenda y una línea punteada en el 100.
+
+**Lo que tiene que salir** en la terminal:
+
+```text
+EJEMPLO termina en 108.7
+EJEMPLO2 termina en 95.7
+```
+
+Y en el gráfico: dos líneas que salen juntas del 100. Una termina arriba de la línea punteada, y
+la otra abajo.
+
+<details>
+<summary>💡 Pista</summary>
+
+¿Por qué número dividís **todos** los precios de una acción? ¿Ese número cambia mientras
+recorrés la lista, o es siempre el mismo? ¿Dónde está?
+
+</details>
+
+<details>
+<summary>💡 Pista para el gráfico</summary>
+
+¿Hace falta escribir dos veces lo mismo, una por acción? ¿Qué podrías recorrer con un `for`?
+
+</details>
+
+Con datos de verdad: bajá `KO` y `MELI` (o las que quieras) con `bajar.py` y comparalas. Si una
+es en pesos y la otra en dólares, ¿la base 100 sirve igual? ¿Qué te dice y qué no?
+
+## Ahora vos: el promedio móvil
+
+Los precios saltan todos los días, y esos saltos tapan **la tendencia**: si en general viene
+subiendo o bajando. El **promedio móvil de 20 días** lo suaviza: para cada día, el promedio de
+ese día y los 19 anteriores. Al día siguiente, la ventana de 20 días **se corre** uno.
+
+Con números chicos, un promedio móvil de **3**:
+
+```text
+cierres:    10   20   30   40   50
+promedios:            20   30   40
+```
+
+El primer promedio es el de `10, 20, 30`; el segundo, el de `20, 30, 40`; el tercero, el de
+`30, 40, 50`. Los dos primeros días no tienen promedio: todavía no hay 3 días para atrás.
+
+**Ejercicio:** archivo `movil.py`, con una función `promedio_movil(cierres, dias)` que devuelva la
+lista de promedios, con dos decimales. Después, el gráfico del precio con su promedio de 20 días
+arriba, más grueso.
+
+**Lo que tiene que salir:**
+
+```python
+print(promedio_movil([10, 20, 30, 40, 50], 3))   # [20.0, 30.0, 40.0]
+```
+
+Con `EJEMPLO.csv`: 112 promedios para 131 días, el primero `51.94` y el último `55.44`. En el
+gráfico, una línea suave que sigue a la que salta, y arranca un poco después.
+
+<details>
+<summary>💡 Pista para la ventana</summary>
+
+En APIs usaste `historial[-30:]` para los últimos 30. ¿Cómo pedís un pedazo que **no** está al
+final, por ejemplo de la posición 5 a la 7, incluida la 7?
+
+</details>
+
+<details>
+<summary>💡 Pista para el recorrido</summary>
+
+¿Cuál es la primera posición que ya tiene `dias` valores contando para atrás, ella incluida? ¿Y la
+última posición de la lista?
+
+</details>
+
+<details>
+<summary>💡 Pista para el gráfico</summary>
+
+`plt.plot` quiere dos listas del mismo largo, y tenés 131 fechas para 112 promedios. ¿Qué fechas
+le corresponden a los promedios: las primeras o las últimas?
+
+</details>
+
+<OpcionMultiple titulo="Chequeo: 112" opciones={[
+  { texto: "Porque los primeros 19 días no tienen 20 días para atrás: 131 - 19 = 112.", correcta: true, explicacion: "Exacto. El primer promedio de 20 días recién se puede calcular el día 20. Por eso la línea del promedio arranca un poco más a la derecha." },
+  { texto: "Porque el promedio redondea y se pierden días.", explicacion: "Redondear cambia los decimales, no la cantidad. Lo que falta son los días del principio, que no tienen suficiente historia." },
+  { texto: "Porque se saltean los fines de semana.", explicacion: "Los fines de semana ya no estaban en el CSV. Los que faltan son los primeros 19 días." },
+]}>
+Con 131 cierres, ¿por qué salen 112 promedios de 20 días?
+</OpcionMultiple>
+
+## Manos a la obra: el programa de cotizaciones
+
+Todo junto, en un programa que se pueda usar de verdad. Archivo `cotizaciones.py`.
+
+**Lo que tiene que hacer:**
+
+- Preguntar el ticker con `input`. Que ande igual si lo escriben en minúscula (`ggal.ba`).
+- Intentar bajar 6 meses de Yahoo y guardarlos en `TICKER.csv`.
+- **Si Yahoo no responde** pero ya había un CSV guardado de antes, avisar y usar ese.
+- Si no hay ni una cosa ni la otra, avisar, y nada más.
+- Con los datos, mostrar el resumen (último cierre, máximo y mínimo con fecha, variación) y
+  guardar `TICKER.png` con el precio y su promedio de 20 días.
+
+**Lo que tiene que salir** si escribís `ejemplo` (no existe en Yahoo, pero sí tu CSV):
+
+```text
+¿Qué ticker? ejemplo
+Yahoo no respondió: uso lo que tenía guardado.
+EJEMPLO, del 2026-06-01 al 2026-11-30
+Último cierre: 54.22
+Máximo: 57.69 (el 2026-10-12)
+Mínimo: 48.04 (el 2026-08-20)
+Variación del período: 8.7 %
+Gráfico guardado en EJEMPLO.png
+```
+
+Entre la pregunta y el resto pueden aparecer avisos propios de yfinance, como `possibly delisted`:
+no son de tu programa.
+
+Andá por partes, y ejecutá después de cada una:
+
+1. Una función `bajar(ticker)` que intente bajar y guardar, y **devuelva `True` o `False`**
+   según si pudo.
+2. Una función `informe(ticker)` que lea el CSV, muestre el resumen y guarde el gráfico. Todo eso
+   ya lo hiciste: es juntarlo.
+3. El programa principal: el `input` y la decisión de qué hacer.
+
+:::tip[Un error más, por las dudas]
+A veces, en vez de devolver una tabla vacía, yfinance tira un error propio, y cuál tira cambia
+entre versiones. Para que tu programa no se corte, poné el pedido adentro de un `try` con
+`except Exception:`, que ataja **cualquier** error, como viste en
+<a href={b + 'clases/excepciones/'}>Excepciones</a>.
+:::
+
+<details>
+<summary>💡 Pista para el paso 1</summary>
+
+¿En cuántos casos `bajar` tiene que devolver `False`? Pensá en todo lo que puede salir mal: un
+error, una tabla vacía. ¿Y en qué momento ya sabés que salió bien?
+
+</details>
+
+<details>
+<summary>💡 Pista para saber si había un CSV</summary>
+
+En <a href={b + 'clases/archivos/'}>Archivos</a> viste `pathlib`. ¿Qué le preguntás a un `Path`
+para saber si ese archivo existe?
+
+</details>
+
+<details>
+<summary>💡 Pista para el paso 3</summary>
+
+Hay tres caminos: bajó bien, no bajó pero había CSV, no hay nada. ¿Qué estructura de Python
+elige un camino entre tres? ¿En cuáles de los tres se llama a `informe`?
+
+</details>
+
+### Para el que quiera más
+
+- **El dólar oficial, dos fuentes.** Bajá `ARS=X` y comparalo con el oficial de ArgentinaDatos
+  que viste en APIs. ¿Dan lo mismo? Acordate: cuando uses datos de internet, **decí de dónde
+  salen**.
+- **El dólar que sale de una acción.** Una acción de Galicia en Nueva York (`GGAL`, en dólares)
+  equivale a **10** acciones en Buenos Aires (`GGAL.BA`, en pesos). Entonces
+  `precio en pesos * 10 / precio en dólares` da **cuántos pesos vale un dólar** según la bolsa: el
+  "contado con liquidación". Calculalo para cada día. Ojo: las dos bolsas no abren los mismos
+  días (el 26 de noviembre fue feriado en Estados Unidos). ¿Cómo encontrás rápido el precio de
+  Nueva York de una fecha, sin recorrer toda la lista cada vez? ¿Qué estructura guarda un valor
+  por cada clave?
+- **Varias a la vez.** Que `comparar.py` reciba una lista de tickers, los baje y los compare a
+  todos en base 100.
+- **Con ventana.** Lo que viste en <a href={b + 'mas-alla/tkinter/'}>Tkinter</a>: una caja para el
+  ticker, un botón **Bajar** y un cartel con el resumen.
+
+## Para llevar
+
+```python
+import yfinance as yf
+
+historial = yf.Ticker("KO").history(period="6mo")   # "5d", "1mo", "1y", "max"
+if len(historial) == 0:                             # ticker mal escrito o sin internet
+    print("No vino nada")
+else:
+    historial.to_csv("KO.csv")                      # una vez; después, se trabaja con el CSV
+
+# del CSV: fila["Date"][:10] → date.fromisoformat(...); float(fila["Close"])
+
+base_100 = cierre * 100 / primer_cierre             # para comparar cosas de distinto precio
+ventana = cierres[i - dias + 1:i + 1]               # los últimos `dias` hasta la posición i
+```
+
+- Se hace en **VS Code**, con `pip install yfinance matplotlib`.
+- **yfinance no es oficial**: si deja de andar, `pip install --upgrade yfinance`, y mientras
+  tanto, el CSV guardado o el de ejemplo.
+- Bajá **una vez**, guardá en CSV y trabajá desde ahí.
+- Las fechas, como **fechas de verdad**: el gráfico se acomoda solo.
+- Son datos para practicar: **no son consejos de inversión**.
+
+:::tip[Seguí con: openpyxl]
+En <a href={b + 'mas-alla/openpyxl/'}>openpyxl</a>, lo mismo pero con planillas de **Excel**:
+leer la asistencia de una planilla y escribir el resumen en otra, con colores.
+:::

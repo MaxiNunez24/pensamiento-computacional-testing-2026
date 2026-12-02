@@ -1,12 +1,9 @@
 ---
 title: Aplicaciones de Python
-description: "numpy, pandas, matplotlib, yfinance y openpyxl: datos, gráficos y planillas con las librerías que usa todo el mundo. En preparación."
+description: "numpy, pandas, matplotlib, yfinance y openpyxl: datos, gráficos y planillas con las librerías que usa todo el mundo."
 ---
 
-:::caution[🚧 En preparación]
-Esta sección se está armando. La prioridad número uno es el **sistema de asistencias**: esto
-viene después.
-:::
+export const b = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 
 Python no es solo para hacer programas de consola. Con unas librerías que usa todo el mundo se
 pueden analizar datos, hacer gráficos y manejar planillas de Excel. El orden de acá abajo es el
@@ -14,11 +11,11 @@ orden en que conviene verlas.
 
 | | Librería | Qué vamos a hacer |
 |---|---|---|
-| 1 | **numpy** | Cuentas sobre muchos números a la vez, sin escribir el `for` |
-| 2 | **pandas** | Leer **la planilla de asistencia del proyecto** y sacar reportes: porcentajes, faltas por mes, quién está por debajo del 85% |
-| 3 | **matplotlib** | Los gráficos: primero los datos, después la imagen que los cuenta |
-| 4 | **yfinance** | Bajar cotizaciones de verdad y graficarlas |
-| 5 | **openpyxl** | Leer y escribir planillas de **Excel** desde Python. Para el CFP es oro: media institución vive en planillas |
+| 1 | <a href={b + 'mas-alla/numpy/'}>**numpy**</a> | Cuentas sobre muchos números a la vez, sin escribir el `for` |
+| 2 | <a href={b + 'mas-alla/pandas/'}>**pandas**</a> | Leer **la planilla de asistencia del proyecto** y sacar reportes: porcentajes, faltas por mes, quién está por debajo del 85% |
+| 3 | <a href={b + 'mas-alla/matplotlib/'}>**matplotlib**</a> | Los gráficos: primero los datos, después la imagen que los cuenta |
+| 4 | <a href={b + 'mas-alla/yfinance/'}>**yfinance**</a> | Bajar cotizaciones de verdad y graficarlas |
+| 5 | <a href={b + 'mas-alla/openpyxl/'}>**openpyxl**</a> | Leer y escribir planillas de **Excel** desde Python. Para el CFP es oro: media institución vive en planillas |
 
 :::note[Dónde se practica]
 **numpy** y **pandas** andan acá mismo, en la plataforma: se cargan solos la primera vez que los

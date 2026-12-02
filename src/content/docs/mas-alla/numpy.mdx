@@ -1,0 +1,435 @@
+---
+title: "numpy: cuentas con muchos números a la vez"
+description: "Los precios de la cantina, los porcentajes de un curso, la planilla entera: cuentas sobre muchos números de una sola vez, sin escribir el for. Se hace acá, en la plataforma."
+---
+
+import EjercicioPython from '../../../components/EjercicioPython.astro';
+import OpcionMultiple from '../../../components/OpcionMultiple.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+export const b = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+
+:::tip[Esta clase se hace acá mismo]
+A diferencia de Tkinter o las APIs, numpy **anda en la plataforma**: los ejercicios se ejecutan
+acá, como siempre. La primera vez que ejecutes uno se baja numpy. Son unos segundos, una sola vez:
+después queda guardado.
+:::
+
+## El problema
+
+La cantina de la Expo sube los precios un 10%. Con lo que ya sabés:
+
+```python
+precios = [1000, 1500, 800, 2000]
+
+nuevos = []
+for precio in precios:
+    nuevos.append(precio * 1.10)
+```
+
+Anda. Pero fijate cuánto escribiste para decir una sola cosa: *todo un 10% más*. Y la semana que
+viene van a ser las ventas, después los porcentajes de asistencia de todo un curso, y cada vez el
+mismo `for`, la misma lista vacía y el mismo `append`.
+
+¿Y si probás lo más natural, que es multiplicar la lista?
+
+```python
+precios * 2       # [1000, 1500, 800, 2000, 1000, 1500, 800, 2000]
+precios * 1.10    # 💥 TypeError: can't multiply sequence by non-int of type 'float'
+```
+
+Para Python, multiplicar una lista es **repetirla**. Las listas guardan cosas, pero no hacen
+cuentas. Para eso está **numpy**.
+
+## Un array: una lista que hace cuentas
+
+:::note[📦 numpy]
+numpy **no viene con Python**: es una librería para trabajar con números que usa todo el mundo,
+en estadística, en ciencia y en análisis de datos. Acá se carga sola. En VS Code se
+instala con `pip install numpy`, en un entorno virtual, como hicimos con
+<a href={b + 'clases/bot-siges/'}>el bot del SiGeS</a>.
+
+```python
+import numpy as np
+```
+
+El `as np` es un apodo: en vez de escribir `numpy.` cada vez, escribís `np.`. Todo el mundo lo
+usa así, y así lo vas a encontrar en cualquier ejemplo de internet.
+:::
+
+La pieza central de numpy es el **array**. Se arma a partir de una lista, con `np.array`, y lo que
+le hacés **se lo hace a cada número**:
+
+<Tabs>
+<TabItem label="❌ Con una lista">
+```python
+precios = [1000, 1500, 800, 2000]
+
+nuevos = []
+for precio in precios:
+    nuevos.append(precio * 1.10)
+```
+</TabItem>
+<TabItem label="✅ Con un array">
+```python
+import numpy as np
+
+precios = np.array([1000, 1500, 800, 2000])
+nuevos = precios * 1.10
+print(nuevos)    # [1100. 1650.  880. 2200.]
+```
+</TabItem>
+</Tabs>
+
+El `for` sigue existiendo, pero lo hace numpy por adentro, y mucho más rápido. Con cuatro precios
+no se nota; con las marcas de asistencia de todo un año, sí.
+
+Fijate cómo se muestra un array: **sin comas**. Y el punto de `1100.` quiere decir que es un número
+con decimales, aunque los decimales sean cero.
+
+Cuando son **dos arrays del mismo largo**, la cuenta va **posición por posición**. Y `.sum()` los
+suma a todos:
+
+```python
+habia = np.array([50, 30, 40])     # empanadas, pebetes, alfajores al abrir
+quedan = np.array([12, 0, 25])     # lo que quedó al cerrar
+
+vendido = habia - quedan
+print(vendido)          # [38 30 15]  ← lo que se vendió de cada cosa
+print(vendido.sum())    # 83          ← todo junto
+```
+
+:::caution[Si ves `can't multiply sequence`]
+Estás haciendo la cuenta con una **lista**, no con un array. ¿El dato pasó por `np.array` antes de
+la cuenta? Los ejercicios te pasan listas comunes, igual que te las va a pasar cualquier otra parte
+de un programa.
+:::
+
+<EjercicioPython
+  titulo="Los precios de la cantina suben"
+  fundamental
+  dificultad="🌱"
+  sinTraza
+  starter={`import numpy as np\n\n\ndef aumentar(precios, porcentaje):\n    # precios llega como una lista común: pasala a array y hacé la cuenta, sin for\n    pass\n\n\n# Probalo:\nprint(aumentar([1000, 1500, 800], 10))\n`}
+  tests={`import numpy as np\nr = aumentar([1000, 1500, 800], 10)\nassert r is not None, "aumentar no devolvió nada: ¿le falta el return?"\nassert isinstance(r, np.ndarray), f"devolviste {type(r).__name__}: tiene que devolver el array que sale de la cuenta, no armar la lista a mano"\nassert len(r) == 3, f"entraron 3 precios y salieron {len(r)}"\nassert not np.allclose(r, [100, 150, 80]), "eso es solo el AUMENTO de cada precio. Se pide el precio nuevo, con el aumento incluido"\nassert np.allclose(r, [1100, 1650, 880]), f"con un 10% más, [1000, 1500, 800] tendría que dar [1100, 1650, 880] y dio {r}"\nr2 = aumentar([200, 50], 50)\nassert np.allclose(r2, [300, 75]), f"con un 50% más, [200, 50] tendría que dar [300, 75] y dio {r2}"\nr3 = aumentar([999], 0)\nassert np.allclose(r3, [999]), f"con un aumento de 0%, el precio queda igual: [999]. Dio {r3}"\nprint("¡Precios actualizados, y sin un solo for!")\n`}
+  pistas={[
+    "Si multiplicás una <em>lista</em> por un número, ¿qué hace Python? ¿Y si multiplicás un <em>array</em>?",
+    "Con un aumento del 10%, ¿por qué número tenés que multiplicar un precio para que te quede el precio nuevo, y no solo lo que aumentó?",
+  ]}
+>
+```python
+aumentar([1000, 1500, 800], 10)    # [1100. 1650.  880.]
+aumentar([200, 50], 50)            # [300.  75.]
+```
+
+Completá `aumentar(precios, porcentaje)`: recibe los precios en una **lista** común y el porcentaje
+de aumento, y devuelve **un array** con los precios nuevos. Sin `for`.
+</EjercicioPython>
+
+<EjercicioPython
+  titulo="Lo que juntó la cantina"
+  dificultad="🌱"
+  sinTraza
+  starter={`import numpy as np\n\n\ndef total_vendido(precios, cantidades):\n    pass\n\n\n# Probalo:\nprint(total_vendido([1500, 800, 2000], [10, 25, 4]))\n`}
+  tests={`import numpy as np\nr = total_vendido([1500, 800, 2000], [10, 25, 4])\nassert r is not None, "total_vendido no devolvió nada: ¿le falta el return?"\nassert np.ndim(r) < 1, f"devolviste varios números ({r}): eso es lo que juntó cada producto. Falta el total, un solo número"\nr = r.item() if hasattr(r, "item") else r\nassert r == 43000, f"1500 × 10 + 800 × 25 + 2000 × 4 da 43000, y dio {r}"\nr2 = total_vendido([100, 200], [0, 3])\nassert r2 == 600, f"con precios [100, 200] y cantidades [0, 3] se juntaron 600, y dio {r2}"\nassert total_vendido([], []) == 0, "si no se vendió nada, el total es 0"\nprint("¡Cuentas claras! Una multiplicación por producto y una suma, sin escribir el for.")\n`}
+  pistas={[
+    "¿Qué da multiplicar dos arrays del mismo largo: un número solo, o uno por cada posición?",
+    "Cuando ya tenés lo que juntó cada producto, ¿qué cuenta te da lo de todos juntos?",
+  ]}
+>
+```python
+total_vendido([1500, 800, 2000], [10, 25, 4])    # 43000
+```
+
+Las dos listas van emparejadas: del producto que vale 1500 se vendieron 10, del de 800 se
+vendieron 25, y del de 2000, 4. Completá `total_vendido(precios, cantidades)`: que devuelva
+**cuánta plata se juntó en total**, un solo número.
+</EjercicioPython>
+
+:::note[Si ves `np.int64(43000)`]
+Es un 43000. numpy usa sus propios tipos de número y a veces lo avisa así, por ejemplo cuando
+mostrás un diccionario que lo tiene adentro. Para hacer cuentas y comparar, es un número como
+cualquier otro.
+:::
+
+## Preguntarle algo a todos a la vez
+
+Lo mismo que pasa con las cuentas pasa con las **comparaciones**: si comparás un array con un
+número, numpy compara **cada uno** y te devuelve un array de `True` y `False`.
+
+```python
+porcentajes = np.array([92, 78, 100, 85])
+
+print(porcentajes >= 85)    # [ True False  True  True]
+```
+
+Esos `True` y `False` sirven para dos cosas.
+
+**Para contar.** Cuando numpy suma, un `True` vale 1 y un `False` vale 0. Así que sumarlos es
+contar cuántos cumplen:
+
+```python
+print((porcentajes == 100).sum())    # 1   ← uno solo tiene 100
+```
+
+**Para filtrar.** Si los ponés **entre corchetes**, el array se queda solo con los que dieron
+`True`. Y sirve también para **otro** array del mismo largo, que vaya emparejado:
+
+```python
+cursos = np.array(["Carpintería", "Electricidad", "Programación", "Gastronomía"])
+inscriptos = np.array([12, 25, 18, 30])
+
+print(inscriptos[inscriptos > 20])    # [25 30]
+print(cursos[inscriptos > 20])        # ['Electricidad' 'Gastronomía']
+```
+
+La segunda línea se lee así: *de los cursos, los que tienen más de 20 inscriptos*. La comparación se
+hace con los números, y los que se eligen son los nombres.
+
+:::caution[Los corchetes con True y False son cosa de arrays]
+Una lista común no sabe qué hacer con ellos: tira
+`TypeError: only integer scalar arrays can be converted to a scalar index`. Si te aparece, fijate
+qué tenés adentro de esa variable: ¿una lista o un array?
+:::
+
+<OpcionMultiple titulo="Chequeo: comparar un array" opciones={[
+  { texto: "[False  True  True]", correcta: true, explicacion: "Exacto. numpy compara cada número con 4 y devuelve un True o un False por cada uno: 3 no es mayor, 8 y 5 sí." },
+  { texto: "True", explicacion: "Eso sería si numpy comparara el array entero como una sola cosa. Compara posición por posición: devuelve un resultado por cada número." },
+  { texto: "[8 5]", explicacion: "Eso sale de usar la comparación entre corchetes, para filtrar: a[a > 4]. La comparación sola da True y False." },
+]}>
+Si `a = np.array([3, 8, 5])`, ¿qué muestra `print(a > 4)`?
+</OpcionMultiple>
+
+<EjercicioPython
+  titulo="¿Cuántos llegan al 85?"
+  fundamental
+  dificultad="🌱"
+  sinTraza
+  starter={`import numpy as np\n\n\ndef cuantos_regulares(porcentajes):\n    pass\n\n\n# Probalo:\nprint(cuantos_regulares([92, 78, 100, 85, 64, 88]))\n`}
+  tests={`import numpy as np\nr = cuantos_regulares([92, 78, 100, 85, 64, 88])\nassert r is not None, "cuantos_regulares no devolvió nada: ¿le falta el return?"\nassert np.ndim(r) < 1, f"devolviste {r}: un True o False por alumno. Falta contarlos, y tiene que quedar un solo número"\nr = r.item() if hasattr(r, "item") else r\nassert r == 4, f"en [92, 78, 100, 85, 64, 88] llegan cuatro: 92, 100, 85 y 88. Dio {r}"\nassert cuantos_regulares([85]) == 1, "el que tiene justo 85 llega: 85 es el mínimo, no hace falta pasarlo"\nassert cuantos_regulares([50, 70]) == 0, "si nadie llega, son 0"\nassert cuantos_regulares([]) == 0, "un curso sin nadie tiene 0 regulares, no un error"\nprint("¡Contados! Una comparación para todos y una suma.")\n`}
+  pistas={[
+    "Si comparás el array entero con 85, ¿qué te devuelve: un solo True o False, o uno por alumno?",
+    "Cuando numpy suma, ¿cuánto vale un True? ¿Y un False?",
+  ]}
+>
+```python
+cuantos_regulares([92, 78, 100, 85, 64, 88])    # 4
+cuantos_regulares([])                           # 0
+```
+
+En el CFP, para ser **regular** hay que tener **85% de asistencia o más**. Completá
+`cuantos_regulares(porcentajes)`: recibe los porcentajes de un curso en una lista y devuelve
+cuántos llegan.
+</EjercicioPython>
+
+<EjercicioPython
+  titulo="Los que están en riesgo"
+  fundamental
+  dificultad="🌿"
+  sinTraza
+  starter={`import numpy as np\n\n\ndef en_riesgo(nombres, porcentajes):\n    pass\n\n\n# Probalo:\nprint(en_riesgo(["Ana", "Beto", "Ciro", "Dora", "Ema", "Fito"], [92, 78, 100, 85, 64, 88]))\n`}
+  tests={`import numpy as np\nr = en_riesgo(["Ana", "Beto", "Ciro", "Dora", "Ema", "Fito"], [92, 78, 100, 85, 64, 88])\nassert r is not None, "en_riesgo no devolvió nada: ¿le falta el return?"\nassert np.ndim(r) > 0, f"tiene que devolver varios nombres (un array o una lista), y devolvió {r!r}"\nr = [str(x) for x in r]\nassert r != ["False", "True", "False", "False", "True", "False"], "devolviste un True o False por alumno: eso dice QUIÉNES, pero se piden sus nombres"\nassert r == ["Beto", "Ema"], f"con 78 y 64, están por debajo del 85 Beto y Ema. Dio {r}"\nr2 = [str(x) for x in en_riesgo(["Gabi", "Hugo"], [100, 90])]\nassert r2 == [], f"si nadie está por debajo del 85, la respuesta está vacía, y dio {r2}"\nr3 = [str(x) for x in en_riesgo(["Ivo", "Juli", "Kari"], [84, 85, 10])]\nassert r3 == ["Ivo", "Kari"], f"con [84, 85, 10] están en riesgo Ivo y Kari (85 ya llega), y dio {r3}"\nprint("¡Encontrados! Los True y False eligieron los nombres.")\n`}
+  pistas={[
+    "Para saber <em>quiénes</em>, primero necesitás saber <em>cuáles</em>: ¿qué te da comparar los porcentajes con 85?",
+    "¿Esos True y False los podés usar entre corchetes para quedarte con los nombres? ¿Los nombres están en una lista o en un array, y eso cambia algo?",
+  ]}
+>
+```python
+en_riesgo(["Ana", "Beto", "Ciro", "Dora", "Ema", "Fito"], [92, 78, 100, 85, 64, 88])
+# ['Beto' 'Ema']
+```
+
+Las dos listas van emparejadas: Ana tiene 92, Beto 78, y así. Completá
+`en_riesgo(nombres, porcentajes)`: que devuelva los nombres de los que están **por debajo del
+85**, en el mismo orden en que llegaron. Puede ser un array o una lista.
+</EjercicioPython>
+
+## Las cuentas de siempre, ya hechas
+
+Lo que antes resolvías con un `for` y un acumulador, el array ya lo sabe hacer:
+
+| Método | Qué devuelve | Con `inscriptos = np.array([12, 25, 18, 30])` |
+|---|---|---|
+| `.sum()` | La suma de todos | `85` |
+| `.mean()` | El promedio | `21.25` |
+| `.max()` / `.min()` | El más grande / el más chico | `30` / `12` |
+| `.argmax()` / `.argmin()` | **Dónde está** el más grande / el más chico | `3` / `0` |
+| `np.round(array, 1)` | Cada número redondeado a 1 decimal | `np.round(np.array([21.256, 3.14159]), 1)` da `[21.3  3.1]` |
+
+El que más confunde es **`argmax`**: no te da el 30, te da **su posición**, el 3. Y con la posición
+podés ir a buscar a otra lista emparejada:
+
+```python
+print(inscriptos.argmax())            # 3
+print(cursos[inscriptos.argmax()])    # Gastronomía  ← el curso con más inscriptos
+```
+
+<EjercicioPython
+  titulo="La semana de la cantina"
+  dificultad="🌿"
+  sinTraza
+  starter={`import numpy as np\n\n\ndef resumen_semana(ventas, dias):\n    pass\n\n\n# Probalo:\nprint(resumen_semana([12000, 8500, 15300, 9800, 20100], ["lun", "mar", "mié", "jue", "vie"]))\n`}
+  tests={`import numpy as np\n\n\ndef es_numero(x):\n    return isinstance(x, (int, float)) and not isinstance(x, bool)\n\n\ndef a_python(d):\n    return {k: (v.item() if hasattr(v, "item") and np.ndim(v) == 0 else v) for k, v in d.items()}\n\n\nr = resumen_semana([12000, 8500, 15300, 9800, 20100], ["lun", "mar", "mié", "jue", "vie"])\nassert isinstance(r, dict), f"resumen_semana tiene que devolver un diccionario como el del ejemplo, y devolvió {type(r).__name__}"\nfor clave in ("total", "promedio", "mejor", "flojos"):\n    assert clave in r, f"al diccionario le falta la clave {clave!r}"\nr = a_python(r)\nassert es_numero(r["total"]) and r["total"] == 65700, f"el total de la semana es 65700 y dio {r['total']!r}"\nassert es_numero(r["promedio"]) and abs(r["promedio"] - 13140) < 0.01, f"el promedio por día es 13140 y dio {r['promedio']!r}"\nassert not es_numero(r["mejor"]), f"en 'mejor' pusiste {r['mejor']!r}: eso es una posición o una venta. Se pide el NOMBRE del día"\nassert r["mejor"] == "vie", f"el día que más se vendió fue el viernes, 'vie', con 20100, y dio {r['mejor']!r}"\nassert es_numero(r["flojos"]) and r["flojos"] == 3, f"los días por debajo del promedio son 3 (lun, mar y jue), y dio {r['flojos']!r}"\nr2 = a_python(resumen_semana([500, 100, 300], ["sáb", "dom", "lun"]))\nassert r2["mejor"] == "sáb", f"con [500, 100, 300] el mejor día es el primero, 'sáb', y dio {r2['mejor']!r}"\nassert r2["flojos"] == 1, f"con [500, 100, 300] el promedio es 300 y queda por debajo solo el domingo (300 no está por debajo de 300). Dio {r2['flojos']!r}"\nprint("¡Resumen listo! Cuatro números y ningún for.")\n`}
+  pistas={[
+    "¿Qué te dice <code>argmax</code>: el número más grande, o <em>dónde</em> está? ¿Y dónde buscás el nombre del día que está en esa posición?",
+    "Contar los días flojos, ¿no es la misma pregunta que contar los que llegaban al 85, pero comparando con otra cosa?",
+  ]}
+>
+```python
+resumen_semana([12000, 8500, 15300, 9800, 20100], ["lun", "mar", "mié", "jue", "vie"])
+# {"total": 65700, "promedio": 13140.0, "mejor": "vie", "flojos": 3}
+```
+
+Lo que vendió la cantina cada día de la semana, y los nombres de los días, emparejados. Completá
+`resumen_semana(ventas, dias)`: que devuelva un diccionario con cuatro claves.
+
+- `"total"`: lo que se vendió en toda la semana.
+- `"promedio"`: lo que se vendió por día, en promedio.
+- `"mejor"`: el **nombre** del día que más se vendió.
+- `"flojos"`: cuántos días se vendió **menos que el promedio**.
+</EjercicioPython>
+
+## Una tabla de números: la planilla
+
+Hasta acá, una fila de números. Pero la planilla de asistencia de un curso es una **tabla**: una
+fila por alumno y una columna por clase. Si anotamos `1` cuando vino (presente o tarde) y `0` cuando
+faltó, numpy la arma con **una lista de listas**:
+
+```python
+planilla = np.array([
+    [1, 1, 0, 1],    # Ana
+    [1, 1, 1, 1],    # Beto
+    [0, 1, 0, 0],    # Ciro
+])
+
+print(planilla.shape)    # (3, 4)  ← 3 filas (alumnos) y 4 columnas (clases)
+```
+
+Las cuentas de antes andan igual, y se les puede decir **en qué dirección** hacerlas, con `axis`:
+
+| | Qué hace | En la planilla |
+|---|---|---|
+| `planilla.sum()` | Suma **todo** junto | `8`: todas las asistencias del curso |
+| `planilla.sum(axis=1)` | Suma **cada fila**, de costado: un resultado por fila | `[3 4 1]`: cuántas clases vino cada alumno |
+| `planilla.sum(axis=0)` | Suma **cada columna**, hacia abajo: un resultado por columna | `[2 3 1 2]`: cuántos vinieron a cada clase |
+
+Lo mismo vale para `.mean()`, `.max()` y las demás.
+
+:::tip[Cómo acordarse]
+Mirá el `shape`: `(3, 4)`. El `axis=0` es el 3 (las filas) y el `axis=1` es el 4 (las columnas).
+El axis que elegís es **el que desaparece**: con `axis=1` se juntan las 4 columnas y te queda un
+número por cada una de las 3 filas.
+:::
+
+<OpcionMultiple titulo="Chequeo: el axis" opciones={[
+  { texto: "Qué parte del curso vino a cada clase: [0.67 1. 0.33 0.67], redondeando", correcta: true, explicacion: "Exacto. axis=0 va hacia abajo, columna por columna: un resultado por clase. A la primera vinieron 2 de 3, a la segunda los 3." },
+  { texto: "El porcentaje de cada alumno: [0.75 1. 0.25]", explicacion: "Eso sería un resultado por fila, por alumno: axis=1. Con axis=0 desaparecen las filas y queda uno por columna." },
+  { texto: "Un solo número: el promedio de toda la planilla", explicacion: "Ese es planilla.mean(), sin axis. Con axis, la cuenta se hace por partes." },
+]}>
+Con la planilla de arriba, ¿qué te da `planilla.mean(axis=0)`?
+</OpcionMultiple>
+
+<EjercicioPython
+  titulo="Los porcentajes de la planilla"
+  fundamental
+  dificultad="🌿"
+  sinTraza
+  starter={`import numpy as np\n\n\ndef porcentajes(planilla):\n    pass\n\n\n# Probalo:\nprint(porcentajes([[1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1], [0, 1, 0, 1, 1, 0], [1, 1, 1, 1, 0, 1]]))\n`}
+  tests={`import numpy as np\nr = porcentajes([[1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1], [0, 1, 0, 1, 1, 0], [1, 1, 1, 1, 0, 1]])\nassert r is not None, "porcentajes no devolvió nada: ¿le falta el return?"\nassert isinstance(r, np.ndarray), f"devolviste {type(r).__name__}: tiene que ser el array que sale de la cuenta"\nassert r.shape != (6,), f"salieron 6 números ({r}): uno por CLASE, por columna. Se pide uno por alumno, por fila. ¿Qué axis hace la cuenta a lo largo de cada fila?"\nassert len(r) == 4, f"tendría que salir un porcentaje por alumno (4 números) y salió {r}"\nassert not np.allclose(r, [5 / 6, 1, 0.5, 5 / 6], atol=0.001), f"salió {r}: es la parte de las clases que vino cada uno, de 0 a 1. ¿Por cuánto hay que multiplicar para que sea un porcentaje?"\nassert not np.allclose(r, [5, 6, 3, 5]), f"salió {r}: son las clases que vino cada uno. Falta pasarlo a porcentaje"\nassert np.allclose(r, [83.3, 100, 50, 83.3], atol=0.05), f"tendría que dar [83.3, 100.0, 50.0, 83.3] y dio {r}"\nassert r.tolist() == [83.3, 100.0, 50.0, 83.3], f"los números están bien, pero falta redondearlos a 1 decimal: dio {r}"\nr2 = porcentajes([[1, 0], [0, 0], [1, 1]])\nassert r2.tolist() == [50.0, 0.0, 100.0], f"con [[1, 0], [0, 0], [1, 1]] tendría que dar [50.0, 0.0, 100.0] y dio {r2.tolist()}"\nr3 = porcentajes([[1, 1, 0]])\nassert r3.tolist() == [66.7], f"con [[1, 1, 0]] (un solo alumno) tendría que dar [66.7] y dio {r3.tolist()}"\nprint("¡La planilla entera en una línea! Un porcentaje por alumno.")\n`}
+  pistas={[
+    "Si querés un número por alumno, ¿la cuenta tiene que ir a lo largo de cada fila o de cada columna? ¿Cuál de los dos <code>axis</code> es ese?",
+    "Con unos y ceros, ¿qué te da el promedio de una fila: las clases que vino, o la parte de las clases que vino?",
+  ]}
+>
+```python
+planilla = [
+    [1, 1, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1],
+    [0, 1, 0, 1, 1, 0],
+    [1, 1, 1, 1, 0, 1],
+]
+
+porcentajes(planilla)    # [ 83.3 100.   50.   83.3]
+```
+
+La planilla llega como una lista de listas: una fila por alumno, una columna por clase, `1` si vino
+y `0` si faltó. Completá `porcentajes(planilla)`: que devuelva **un array** con el porcentaje de
+asistencia de cada alumno, **redondeado a 1 decimal**.
+</EjercicioPython>
+
+:::note[Algo nuevo para el último: `np.argsort`]
+`np.argsort(array)` no te devuelve los números ordenados: te devuelve **las posiciones**, en el
+orden en que habría que leerlas para que queden de menor a mayor.
+
+```python
+edades = np.array([30, 10, 20])
+orden = np.argsort(edades)
+print(orden)            # [1 2 0]   ← primero el de la posición 1, después el 2, después el 0
+print(edades[orden])    # [10 20 30]
+```
+
+Fijate la última línea: entre corchetes, además de `True` y `False`, un array acepta **una lista de
+posiciones**, y te devuelve los números en ese orden. Y como es un orden, se lo podés aplicar a
+cualquier otro array del mismo largo.
+:::
+
+<EjercicioPython
+  titulo="Del más complicado al menos"
+  dificultad="🌶️"
+  sinTraza
+  starter={`import numpy as np\n\n\ndef ranking_riesgo(planilla, nombres):\n    pass\n\n\n# Probalo:\nplanilla = [\n    [1, 1, 1, 1, 1, 1, 1, 1],\n    [1, 0, 1, 1, 0, 1, 1, 1],\n    [1, 1, 1, 0, 1, 1, 1, 1],\n    [0, 1, 0, 1, 0, 1, 0, 1],\n    [1, 1, 0, 0, 1, 0, 1, 1],\n]\nprint(ranking_riesgo(planilla, ["Ana", "Beto", "Ciro", "Dora", "Ema"]))\n`}
+  tests={`import numpy as np\nplanilla = [\n    [1, 1, 1, 1, 1, 1, 1, 1],\n    [1, 0, 1, 1, 0, 1, 1, 1],\n    [1, 1, 1, 0, 1, 1, 1, 1],\n    [0, 1, 0, 1, 0, 1, 0, 1],\n    [1, 1, 0, 0, 1, 0, 1, 1],\n]\nr = ranking_riesgo(planilla, ["Ana", "Beto", "Ciro", "Dora", "Ema"])\nassert r is not None, "ranking_riesgo no devolvió nada: ¿le falta el return?"\nassert np.ndim(r) > 0, f"tiene que devolver varios nombres (un array o una lista), y devolvió {r!r}"\nr = [str(x) for x in r]\nassert set(r) == {"Beto", "Dora", "Ema"}, f"los que están por debajo del 85 son Beto (75%), Dora (50%) y Ema (62.5%), y salió {r}"\nassert r != ["Beto", "Dora", "Ema"], "están los tres, pero en el orden de la planilla. Se piden del porcentaje más bajo al más alto"\nassert r == ["Dora", "Ema", "Beto"], f"del más bajo al más alto: Dora (50%), Ema (62.5%), Beto (75%). Salió {r}"\nr2 = [str(x) for x in ranking_riesgo([[1, 1], [1, 1]], ["Gabi", "Hugo"])]\nassert r2 == [], f"si nadie está por debajo del 85, la respuesta está vacía, y salió {r2}"\nr3 = [str(x) for x in ranking_riesgo([[0, 1, 1, 1], [0, 0, 0, 1], [1, 1, 1, 1]], ["Ivo", "Juli", "Kari"])]\nassert r3 == ["Juli", "Ivo"], f"con esa planilla, Juli tiene 25% e Ivo 75%: tendría que salir ['Juli', 'Ivo'] y salió {r3}"\nprint("¡Ranking armado! Preceptoría ya sabe por quién empezar a llamar.")\n`}
+  pistas={[
+    "¿Te conviene ordenar primero y filtrar después, o al revés? Si filtrás primero, ¿siguen coincidiendo las posiciones de los porcentajes con las de los nombres?",
+    "<code>argsort</code> no te da los porcentajes ordenados: te da un orden. ¿A qué arrays le podés aplicar ese mismo orden para que nombres y porcentajes sigan emparejados?",
+  ]}
+>
+```python
+planilla = [
+    [1, 1, 1, 1, 1, 1, 1, 1],    # Ana
+    [1, 0, 1, 1, 0, 1, 1, 1],    # Beto
+    [1, 1, 1, 0, 1, 1, 1, 1],    # Ciro
+    [0, 1, 0, 1, 0, 1, 0, 1],    # Dora
+    [1, 1, 0, 0, 1, 0, 1, 1],    # Ema
+]
+
+ranking_riesgo(planilla, ["Ana", "Beto", "Ciro", "Dora", "Ema"])
+# ['Dora' 'Ema' 'Beto']
+```
+
+Preceptoría quiere llamar a los que están por debajo del 85, **empezando por el que está peor**.
+Completá `ranking_riesgo(planilla, nombres)`: que devuelva los nombres de los que están por debajo
+del 85, ordenados **del porcentaje más bajo al más alto**. Dora tiene 50%, Ema 62.5% y Beto 75%;
+Ana y Ciro llegan.
+</EjercicioPython>
+
+## Para llevar
+
+```python
+import numpy as np
+
+a = np.array([92, 78, 100, 85])     # de lista a array
+
+a * 1.10                  # la cuenta, a cada uno
+a + otro_array            # posición por posición (mismo largo)
+a >= 85                   # [ True False  True  True]
+(a >= 85).sum()           # cuántos cumplen: True vale 1
+nombres[a < 85]           # filtrar, también otro array emparejado
+a.sum(), a.mean(), a.max(), a.min()
+a.argmax()                # DÓNDE está el más grande
+np.round(a, 1)            # redondear todos
+np.argsort(a)             # las posiciones, en orden de menor a mayor
+
+planilla.shape            # (filas, columnas)
+planilla.mean(axis=1)     # uno por fila
+planilla.mean(axis=0)     # uno por columna
+```
+
+- Un array es una lista que **hace cuentas**: lo que le hacés, se lo hace a cada número.
+- Comparar da `True` y `False`: sumados **cuentan**, entre corchetes **filtran**.
+- En una tabla, el `axis` que elegís es **el que desaparece**.
+- Si algo tira `TypeError`, la primera pregunta es: ¿esto es una lista o un array?
+
+Lo que sigue es <a href={b + 'mas-alla/pandas/'}>pandas</a>, que está construido sobre numpy: las
+mismas ideas, pero con tablas que tienen **nombres** en las columnas, como una planilla de verdad.
+Y ahí sí, la planilla de asistencia del proyecto.
