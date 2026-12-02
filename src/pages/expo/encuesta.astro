@@ -9,7 +9,7 @@
  * Las respuestas las guarda el Worker de los catálogos (POST /encuesta) y se cuentan en el panel.
  */
 import Expo from '../../layouts/Expo.astro';
-import { CURSO_2027, DIAS, HORARIO } from '../../data/expo/encuesta';
+import { CURSO_2027, DIA_FIJO, DIAS_A_ELEGIR, ENCUESTA_ABIERTA, HORARIO } from '../../data/expo/encuesta';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -21,10 +21,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <button type="button" class="tema" data-tema-boton aria-label="Cambiar a modo claro">☀️ Claro</button>
       <p class="etiqueta">CFP 401 · Ensenada · Curso 2027</p>
       <h1>¿Cuándo podrías cursar?</h1>
-      <p class="bajada">Si te interesa, ayudanos completando esta encuesta para saber tu disponibilidad horaria el año que viene. Tarda un minuto y <strong>es anónima</strong>.</p>
+      {ENCUESTA_ABIERTA ? (
+        <p class="bajada">Si te interesa, ayudanos completando esta encuesta para saber tu disponibilidad horaria el año que viene. Tarda un minuto y <strong>es anónima</strong>.</p>
+      ) : (
+        <p class="bajada">La encuesta de horarios está <strong>cerrada</strong>. Gracias a quienes la contestaron.</p>
+      )}
     </header>
 
-    <form class="formulario" data-form>
+    {!ENCUESTA_ABIERTA && (
+      <section class="cerrada" data-cerrada>
+        <strong>{CURSO_2027.texto}</strong>
+        <p><strong>Inscripciones:</strong> viernes 4 de diciembre, en el CFP 401. Mayores de 16, con 2 fotocopias del DNI.</p>
+        <p><strong>Cursada:</strong> viernes de 13:20 a 16:40 h, y lunes o martes (a confirmar) en el mismo horario.</p>
+      </section>
+    )}
+
+    <form class="formulario" data-form hidden={!ENCUESTA_ABIERTA}>
       <!-- Es un solo curso: se presenta y se manda solo, sin preguntar -->
       <div class="curso-2027">
         <strong>{CURSO_2027.texto}</strong>
@@ -33,9 +45,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <input type="hidden" name="curso" value={CURSO_2027.codigo} />
 
       <fieldset>
-        <legend>¿Qué días podrías? <small>marcá todos los que te sirvan</small></legend>
+        <legend>¿Qué otro día te queda más cómodo? <small>las clases son los <strong>{DIA_FIJO.toLowerCase()}</strong> y un día más: lunes o martes. Si te dan igual, marcá los dos</small></legend>
         <div class="fichas">
-          {DIAS.map((d) => (
+          <!-- El viernes es para todos: se ve marcado y fijo, y no se manda (no tiene name) -->
+          <label class="ficha ficha--fija" title="Las clases son los viernes sí o sí">
+            <input type="checkbox" checked disabled />
+            <span>{DIA_FIJO} ✓</span>
+          </label>
+          <span class="mas" aria-hidden="true">+</span>
+          {DIAS_A_ELEGIR.map((d) => (
             <label class="ficha">
               <input type="checkbox" name="dias" value={d.codigo} />
               <span>{d.texto}</span>
@@ -45,7 +63,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </fieldset>
 
       <fieldset class="horarios">
-        <legend>¿En qué horario? <small>cada clase dura 3 h 20 min: corré el bloque y agregá todos los que te sirvan (hasta {HORARIO.maximo})</small></legend>
+        <legend>¿En qué horario? <small>cada clase dura 3 h 20 min, y es el mismo horario los dos días: corré el bloque y agregá todos los que te sirvan (hasta {HORARIO.maximo})</small></legend>
         <!-- El día de 12 a 20, hora por hora: los bloques agregados en dorado y el que se está eligiendo, con borde -->
         <div class="dia" data-dia aria-hidden="true" style={`--tramos: ${(HORARIO.hasta - HORARIO.desde) / 60}`}>
           <div class="dia__pista" data-pista>
@@ -78,7 +96,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       <fieldset>
         <legend>¿Algo más que quieras contarnos? <small>opcional</small></legend>
-        <textarea name="comentario" rows="2" maxlength="300" placeholder="Ej. los martes solo puedo después de las 15"></textarea>
+        <textarea name="comentario" rows="2" maxlength="300" placeholder="Ej. los viernes solo puedo después de las 15"></textarea>
       </fieldset>
 
       <fieldset class="avisar">
@@ -203,7 +221,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   // Que quien la contestó desde este celular no la mande dos veces sin querer
   try {
-    if (localStorage.getItem('encuesta2027:enviada')) {
+    if (localStorage.getItem('encuesta2027:enviada') && !document.querySelector('[data-cerrada]')) {
       $('[data-gracias]').hidden = false;
       form.hidden = true;
     }
@@ -224,7 +242,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       whatsapp: consentimiento.checked ? datos.get('whatsapp') : '',
     };
     const error = $('[data-error]');
-    if (!cuerpo.dias.length) return void (error.textContent = 'Marcá al menos un día.');
+    if (!cuerpo.dias.length) return void (error.textContent = 'Marcá lunes, martes o los dos.');
     if (!cuerpo.horarios.length) return void (error.textContent = 'Agregá al menos un horario (el botón «+ Agregar este horario»).');
     error.textContent = '';
     const boton = $<HTMLButtonElement>('[data-enviar]');
@@ -381,6 +399,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   .ficha input:checked + span small {
     color: #10131a;
+  }
+  .cerrada {
+    display: grid;
+    gap: 10px;
+    padding: 20px 22px;
+    border: 2px solid var(--borde);
+    border-radius: 18px;
+  }
+  .cerrada p {
+    margin: 0;
+  }
+  .ficha--fija span {
+    cursor: default;
+    opacity: 0.75;
+  }
+  .mas {
+    align-self: center;
+    font-weight: 700;
+    color: var(--suave);
   }
   .ficha input:focus-visible + span {
     outline: 3px solid var(--menta);

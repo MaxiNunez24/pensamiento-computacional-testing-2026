@@ -31,6 +31,21 @@ export const DIAS = [
 ] as const;
 
 /**
+ * Lo acordado con el director (30/11): las clases son los viernes sí o sí, y un día más que es lunes o
+ * martes. La encuesta pregunta solo ese otro día (se puede marcar los dos); el viernes no se guarda,
+ * porque es para todos. DIAS sigue entero para que el panel cuente las respuestas de antes.
+ */
+/**
+ * La encuesta está cerrada desde el 2/12: los días ya los fija el salón (lo ocupan los otros cursos) y
+ * se retoma después de la inscripción. Cerrada, la página muestra el aviso con los días y el horario en
+ * vez del formulario (el link corto cfp401-ensenada.github.io/encuesta sigue llevando acá).
+ */
+export const ENCUESTA_ABIERTA = false;
+
+export const DIA_FIJO = 'Viernes';
+export const DIAS_A_ELEGIR = DIAS.filter((d) => d.codigo === 'lunes' || d.codigo === 'martes');
+
+/**
  * Los horarios: cada uno es un bloque de una clase entera (3 h 20 min, como las del CFP), que la
  * persona corre a lo largo del día. Se guarda solo cuándo empieza, en minutos desde las 0:00
  * (13:20 → 800). El Worker valida lo mismo (ENCUESTA en worker/catalogos.js).
