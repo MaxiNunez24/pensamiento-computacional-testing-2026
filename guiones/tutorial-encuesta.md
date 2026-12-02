@@ -17,7 +17,7 @@ espera lo que haga falta en cada paso).
 |---|---|---|---|---|
 | 00 | 0:00 | 0:03 | Logo · "¿Cómo se completa la encuesta?" | ¿No sabés cómo completar la encuesta? Te muestro. |
 | 01 | 0:03 | 0:06 | La encuesta recién abierta | Abrí el link o escaneá el QR. |
-| 02 | 0:06 | 0:09 | **1** · Marcá los días | Primero, marcá todos los días que podrías venir. |
+| 02 | 0:06 | 0:09 | **1** · Viernes, y elegí lunes o martes | ~~Primero, marcá todos los días que podrías venir.~~ **Para volver a grabar (30/11):** Las clases son los viernes, y un día más: lunes o martes. Marcá el que te quede más cómodo, o los dos. |
 | 03 | 0:09 | 0:12 | **2** · Tocá la barra | Cada clase dura tres horas y veinte: tocá la barra en la hora que te sirve. |
 | 04 | 0:12 | 0:15 | **2** · Las flechitas ◀ ▶ | Con las flechitas lo corrés de a diez minutos. |
 | 05 | 0:15 | 0:17 | **3** · + Agregar este horario | Cuando te quede bien, tocá «Agregar este horario». |
@@ -25,4 +25,4 @@ espera lo que haga falta en cada paso).
 | 07 | 0:21 | 0:28 | **4** · El WhatsApp (opcional) | Si querés que te avisemos cuando abran las inscripciones, dejá tu nombre y tu WhatsApp. Es opcional. |
 | 08 | 0:28 | 0:30 | **5** · ¡Enviar! | Y al final, tocá «Enviar». |
 | 09 | 0:30 | 0:34 | ¡Listo! · ¡Gracias! 💚 | ¡Listo! Así de fácil. |
-| 10 | 0:34 | 0:38 | ¡Tu turno! · el QR | Ahora te toca a vos: escaneá el QR, que tarda un minuto. ¡Te esperamos del 1 al 4 de diciembre! |
+| 10 | 0:34 | 0:38 | ¡Tu turno! · el QR | Ahora te toca a vos: escaneá el QR, que tarda un minuto. ~~¡Te esperamos del 1 al 4 de diciembre!~~ *(30/11: se corta ahí; la inscripción es solo el viernes 4)* |

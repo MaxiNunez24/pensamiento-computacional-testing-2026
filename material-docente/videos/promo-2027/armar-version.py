@@ -36,12 +36,14 @@ PISTAS = {
     # En los glitch hop va el ÚLTIMO drop, el más lleno (pedido de Maxi del 19/11). Los primeros
     # eran 59.105 s (The_Mountain) y 67.665 s (vjgalaxy).
     # tramos: los pedazos de la pista que forman la música del video, en segundos y siempre en frases
-    # enteras (cada 32 golpes). El video dura 164 golpes (desde el 26/11, con el cierre estirado para
-    # la voz) y la pista se termina antes: el segundo tramo repite una frase del medio en vez de caer
-    # en el final (casi en silencio), y así termina en un compás que empalma con el principio (loop
-    # de Instagram).
+    # enteras (cada 32 golpes). El video dura 172 golpes (desde el 29/11, con las pausas entre frases)
+    # y la pista se termina antes: el tercer tramo repite una frase del medio en vez de caer en el
+    # final (casi en silencio), y así termina en un compás que empalma con el principio (loop de
+    # Instagram). Los compases que se agregaron para las pausas son un compás de la pista que se
+    # repite (el segundo tramo arranca un compás antes de donde terminó el primero, y el cuarto
+    # igual): así cada corte sigue cayendo en el mismo lugar de la frase de la música.
     'glitch-hop': {'archivo': 'glitch-hop-the-mountain.mp3', 'golpe': 0.4615, 'drop': 103.415,
-                   'tramos': [(99.725, 147.725), (118.195, 145.885)],
+                   'tramos': [(99.725, 108.955), (107.109, 147.725), (118.195, 125.579), (123.733, 145.885)],
                    'credito': 'Glitch Hop, de The_Mountain (Pixabay)'},
     # En esta pista el detector de golpes se pierde después del drop (el tema tiene un tempo fijo), así
     # que los tramos salen de la grilla desde el drop: [drop - 8G, drop + 88G] y [drop + 24G, drop + 76G].
@@ -57,39 +59,49 @@ PISTAS = {
 # La voz de Maxi (voz/, no se sube), en trozos: (archivo, desde, hasta (segundos del archivo), golpe
 # del video donde entra, respiro en segundos, opciones). Los cortes salen de los silencios de cada
 # archivo (silencedetect) y de dónde dice cada palabra (faster-whisper), y la animación está corrida
-# para que lo que se ve caiga con lo que se dice (toma del 27/11, voz más grave):
+# para que lo que se ve caiga con lo que se dice (toma del 28/11; cada palabra cae donde caía en la
+# del 27/11, salvo donde se movió la animación):
 #   00 "en" y "programar" → EN_MARZO y PROGRAMAR en hf/index.html
 #   01 "desde la base" → las cajas de motor/desde-cero.html
-#   04 se parte en tres, una por pantalla: pedirle (golpe 40), crear (44), darte cuenta (50)
+#   04 se parte en tres, una por pantalla: pedirle (golpe 44), crear (48), darte cuenta (54)
 #   03 la escena del motor sigue a la voz: tokens con "pedacitos", atención con "se fija"
 #   06 arranca antes y "las publicás" cae con el "✓ Publicada" del motor (35,85 s)
-#   08 "las clases son así" → el giro se acelera (el título entra en el golpe 105.6)
-#   10 "el viernes 4" → el cartel del viernes (golpe 134)
+#   08 "(y) las clases son así" → el giro se acelera (el título entra en el golpe 109.6, con "así")
+#   10 "el viernes 4" → late la fecha y entra el cartel del instructor (golpe 138.6). Desde el 30/11 la
+#      inscripción es solo el viernes 4: queda solo "El viernes 4 estoy yo para inscribirte y responder
+#      tus dudas" (el "Inscripciones" suelto no cuadraba de tono; la palabra queda escrita arriba)
+#   11 sin la encuesta (30/11): solo "Te esperamos el viernes 4…" → el cartel magenta (golpe 158)
+# Entre frase y frase queda medio segundo o más (pedido de Maxi del 29/11: una frase arrancaba
+# antes de que terminara la otra). Para eso el video tiene dos compases más que la toma anterior:
+# dos golpes después de "desde la base" (golpe 16) y dos antes de la IA por dentro (20), y en el
+# cierre dos antes del curso (116) y dos antes de la inscripción (128).
 # apretar: los silencios de adentro que pasan de 0,3 s quedan en 0,2 s.
 VOZ = [
-    ('00-Gancho.m4a', 0.45, 3.50, 0, 0.0, {}),
-    ('01-Desde cero.m4a', 0.55, 3.85, 8, 0.05, {}),
-    ('02-Parte 1.m4a', 0.55, 1.20, 16, 0.0, {}),
-    ('02-Parte 1.m4a', 1.42, 2.85, 16, 0.72, {'tempo': 1.06}),
-    ('03-IA por dentro.m4a', 0.68, 9.10, 20, 0.47, {}),
-    ('04-Usos.m4a', 0.60, 2.20, 40, 0.1, {}),
-    ('04-Usos.m4a', 2.78, 5.66, 44, 0.2, {'apretar': True}),
-    ('04-Usos.m4a', 6.25, 8.72, 50, 0.2, {}),
-    ('05-Parte 2.m4a', 0.65, 1.40, 60, 0.05, {}),
-    ('05-Parte 2.m4a', 1.80, 2.40, 60, 0.86, {}),
-    ('06-Web.m4a', 0.40, 4.00, 64, 1.9, {}),
-    ('06-Web.m4a', 4.60, 6.30, 64, 6.25, {}),
-    ('07-Trabajos.m4a', 0.38, 6.40, 88, 0.1, {}),
-    ('08-El giro.m4a', 0.15, 5.83, 104, -0.45, {'apretar': True}),
-    ('09-El curso.m4a', 0.28, 5.68, 116, 0.05, {'apretar': True}),
-    ('10-Inscripción.m4a', 0.36, 7.10, 128, 0.05, {}),
-    ('11-Encuesta.m4a', 0.0, 8.15, 144, 0.05, {'realce': (7.40, 10)}),   # la "s" de "inscripciones"
+    ('00-Gancho.m4a', 0.55, 3.72, 0, 0.0, {}),
+    ('01-Desde cero.m4a', 0.52, 4.55, 8, -0.1, {'apretar': True}),
+    ('02-Parte 1.m4a', 0.42, 1.08, 18, 0.08, {}),
+    ('02-Parte 1.m4a', 1.40, 2.80, 18, 1.09, {}),   # ya sin apurar: con la pausa de la coma
+    ('03-IA por dentro.m4a', 0.19, 8.45, 24, 0.47, {}),
+    ('04-Usos.m4a', 0.24, 1.85, 44, 0.1, {}),
+    ('04-Usos.m4a', 2.10, 4.35, 48, 0.4, {}),
+    ('04-Usos.m4a', 4.70, 7.30, 54, 0.2, {}),
+    ('05-Parte 2.m4a', 0.47, 1.20, 64, 0.05, {}),
+    ('05-Parte 2.m4a', 1.24, 1.98, 64, 0.86, {}),
+    ('06-Web.m4a', 0.26, 3.98, 68, 1.9, {}),
+    ('06-Web.m4a', 4.50, 6.25, 68, 6.21, {}),
+    ('07-Trabajos.m4a', 0.20, 5.85, 92, 0.2, {}),
+    ('08-El giro.m4a', 0.22, 6.35, 108, -0.70, {'apretar': True}),
+    ('09-El curso.m4a', 0.35, 6.70, 122, -0.2, {'apretar': True, 'tempo': 1.04}),
+    ('10-Inscripción.m4a', 3.70, 7.25, 138, -0.1, {'apretar': True}),
+    # 30/11: sin la encuesta (se retoma después de la inscripción): de la 11 queda solo "Te esperamos el
+    # viernes 4 en las inscripciones", sobre la pantalla de los días y el horario
+    ('11-Encuesta.m4a', 5.26, 8.20, 158, 0.0, {'realce': (2.42, 10)}),   # la "s" de "inscripciones"
 ]
 
 
 def poner_voz(nombre):
     """Mezcla la voz sobre el render (ver ../mezcla_voz.py: la voz limpia, la música más baja y todo a
-    -14 LUFS). Sale <pista>-voz.mp4."""
+    -10 LUFS). Sale <pista>-voz.mp4."""
     sys.path.insert(0, str(AQUI.parent))
     from mezcla_voz import mezclar
     G = PISTAS[nombre]['golpe']
@@ -98,7 +110,7 @@ def poner_voz(nombre):
     # El glitch hop es denso: con −3 dB la voz quedaba apenas por encima (27/11). Más abajo, y que se
     # corra un poco más cuando se habla
     mezclar(HF / 'renders' / f'{nombre}.mp4', clips, HF / 'renders' / f'{nombre}-voz.mp4', HF / 'renders' / '_voz',
-            musica_db=-7.0, ducking=4)
+            musica_db=-7.0, ducking=4, perfil='ropero-seco')   # la toma del 28/11, sin sala (29/11, ver mezcla_voz.py)
 
 
 def npx(*args, cwd):

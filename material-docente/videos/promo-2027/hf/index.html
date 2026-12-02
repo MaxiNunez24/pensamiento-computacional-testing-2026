@@ -121,7 +121,7 @@
             box-shadow: 0 0 40px rgba(57, 255, 156, 0.8); opacity: 0; }
         .velo { position: absolute; inset: 0; background: rgba(7, 6, 15, 0.78); opacity: 0; }
 
-        /* El cierre, en tres pantallas: el curso, la inscripción y la encuesta */
+        /* El cierre, en tres pantallas: el curso, la inscripción y los días con el horario */
         /* El logo tiene fondo crema y letras oscuras: va en su tarjeta, como un sello */
         .logo { position: absolute; left: 50%; top: 300px; width: 400px; margin-left: -200px; padding: 14px 18px; border-radius: 34px; background: #f8efe8;
             box-shadow: 0 0 0 5px rgba(255, 61, 200, 0.55), 0 0 60px rgba(255, 61, 200, 0.35); }
@@ -139,22 +139,23 @@
         .insc-req { position: absolute; left: 0; right: 0; top: 770px; text-align: center; font-size: 44px; font-weight: 700; color: var(--suave); }
         .viernes { position: absolute; left: 80px; right: 80px; top: 900px; padding: 50px 30px; border-radius: 40px; text-align: center;
             background: var(--superficie); border: 5px solid var(--verde); box-shadow: 0 0 70px rgba(57, 255, 156, 0.3); }
-        .viernes .dia { font-family: var(--titular); font-size: 150px; line-height: 1; color: var(--verde); text-transform: uppercase; }
-        .viernes .mes { font-family: var(--titular); font-size: 96px; line-height: 1; text-transform: uppercase; }
-        .viernes .quien { margin-top: 26px; font-size: 50px; font-weight: 800; line-height: 1.2; }
+        .viernes .quien { font-size: 60px; font-weight: 800; line-height: 1.2; }
+        .viernes .instructor { margin-top: 20px; font-family: var(--titular); font-size: 92px; line-height: 1; color: var(--verde); text-transform: uppercase; }
 
-        .enc-titulo { position: absolute; left: 0; right: 0; top: 290px; text-align: center; font-family: var(--titular); font-size: 150px; line-height: 1;
+        .cur-rot { position: absolute; left: 0; right: 0; top: 360px; text-align: center; font-family: var(--mono); font-size: 54px; color: var(--cian); letter-spacing: 10px; }
+        .cur-fijo { position: absolute; left: 0; right: 0; top: 450px; text-align: center; font-family: var(--titular); font-size: 230px; line-height: 1;
             color: var(--verde); text-transform: uppercase; text-shadow: 0 0 40px rgba(57, 255, 156, 0.45); }
-        .enc-texto { position: absolute; left: 90px; right: 90px; top: 470px; text-align: center; font-size: 52px; font-weight: 800; line-height: 1.2; }
-        .enc-qr { position: absolute; left: 50%; top: 660px; width: 560px; height: 560px; margin-left: -280px; padding: 24px; border-radius: 36px; background: #fff;
-            box-shadow: 0 0 0 6px var(--verde), 0 0 80px rgba(57, 255, 156, 0.45); }
-        .enc-qr img { display: block; width: 100%; height: 100%; }
-        .enc-link { position: absolute; left: 60px; right: 60px; top: 1280px; text-align: center; font-family: var(--mono); font-size: 46px; line-height: 1.35; color: var(--cian); }
-        .enc-desc { position: absolute; left: 0; right: 0; top: 1440px; text-align: center; font-size: 42px; font-weight: 700; color: var(--suave); }
+        .cur-otro { position: absolute; left: 0; right: 0; top: 975px; text-align: center; font-family: var(--titular); font-size: 120px; line-height: 1; text-transform: uppercase; }
+        .cur-hora { position: absolute; left: 110px; right: 110px; top: 720px; padding: 34px 20px; border-radius: 40px; text-align: center;
+            font-family: var(--titular); font-size: 120px; line-height: 1; color: var(--amarillo); text-transform: uppercase;
+            background: var(--superficie); border: 5px solid var(--amarillo); box-shadow: 0 0 70px rgba(255, 225, 77, 0.25); }
+        .cur-nota { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; font-size: 42px; font-weight: 700; color: var(--suave); }
+        .cur-espera { position: absolute; left: 40px; right: 40px; top: 1290px; text-align: center; font-family: var(--titular); font-size: 104px; line-height: 1.05;
+            color: var(--magenta); text-transform: uppercase; text-shadow: 0 0 40px rgba(255, 61, 200, 0.55); }
     </style>
 </head>
 <body>
-    <div id="root" data-composition-id="main" data-start="0.000" data-duration="75.686" data-width="1080" data-height="1920" data-b0="0" data-b1="164">
+    <div id="root" data-composition-id="main" data-start="0.000" data-duration="79.378" data-width="1080" data-height="1920" data-b0="0" data-b1="172">
 
         <!-- 1 · Gancho: el resultado primero (golpes 0 a 8) -->
         <div id="e1" class="scene escena fondo-neon clip" data-start="0.000" data-duration="3.892" data-b0="0" data-b1="8" data-d1="0.2">
@@ -172,28 +173,28 @@
         <!-- Las escenas del motor van sin tiempo propio: el video manda (un contenedor con data-start le
              correría los cuadros). Se prenden y se apagan desde la línea de tiempo. -->
 
-        <!-- 2 · Desde cero (golpes 8 a 16) -->
+        <!-- 2 · Desde cero (golpes 8 a 18) -->
         <div id="e3" class="scene escena" style="background: var(--fondo); visibility: hidden;">
-            <video id="v-desde" class="clip-motor clip" src="assets/desde-cero.mp4" data-start="3.542" data-duration="4.142" data-b0="8" data-d0="-0.15" data-b1="16" data-d1="0.3" data-has-audio="true" data-volume="0.45"></video>
+            <video id="v-desde" class="clip-motor clip" src="assets/desde-cero.mp4" data-start="3.542" data-duration="5.065" data-b0="8" data-d0="-0.15" data-b1="18" data-d1="0.3" data-has-audio="true" data-volume="0.45"></video>
             <div class="rotulo" id="rotulo3">No hace falta saber nada</div>
         </div>
 
-        <!-- 3 · Parte 1 (golpes 16 a 20) -->
-        <div id="e4" class="scene escena fondo-neon clip" data-start="7.234" data-duration="2.146" data-b0="16" data-d0="-0.15" data-b1="20" data-d1="0.15">
+        <!-- 3 · Parte 1 (golpes 18 a 24) -->
+        <div id="e4" class="scene escena fondo-neon clip" data-start="8.157" data-duration="3.069" data-b0="18" data-d0="-0.15" data-b1="24" data-d1="0.15">
             <div class="grilla"></div>
             <div class="parte" id="parte1">PARTE 1</div>
             <div class="grande" id="ia">IA</div>
             <div class="bajada" id="generativa">generativa</div>
         </div>
 
-        <!-- 4 · La IA por dentro, del motor (golpes 20 a 40) -->
+        <!-- 4 · La IA por dentro, del motor (golpes 24 a 44) -->
         <div id="e5" class="scene escena" style="background: var(--fondo); visibility: hidden;">
-            <video id="v-ia" class="clip-motor clip" src="assets/ia-por-dentro.mp4" data-start="9.080" data-duration="9.680" data-b0="20" data-d0="-0.15" data-b1="40" data-d1="0.3" data-has-audio="true" data-volume="0.45"></video>
+            <video id="v-ia" class="clip-motor clip" src="assets/ia-por-dentro.mp4" data-start="10.926" data-duration="9.680" data-b0="24" data-d0="-0.15" data-b1="44" data-d1="0.3" data-has-audio="true" data-volume="0.45"></video>
             <div class="rotulo" id="rotulo5">Y la vas a entender<br><span class="cian">por dentro</span></div>
         </div>
 
-        <!-- 5 · Lo que se hace con la IA (golpes 40 a 60): 8 para leer el pedido, 4 para la imagen y 8 para el error -->
-        <div id="e6" class="scene escena fondo-neon clip" data-start="18.310" data-duration="9.530" data-b0="40" data-d0="-0.15" data-b1="60" data-d1="0.15">
+        <!-- 5 · Lo que se hace con la IA (golpes 44 a 64): 8 para leer el pedido, 4 para la imagen y 8 para el error -->
+        <div id="e6" class="scene escena fondo-neon clip" data-start="20.156" data-duration="9.530" data-b0="44" data-d0="-0.15" data-b1="64" data-d1="0.15">
             <div class="grilla"></div>
             <div class="frase media" id="f6a">Pedirle bien<br><span class="cian">las cosas</span></div>
             <div class="bloque" id="chat">
@@ -219,23 +220,23 @@
             </div>
         </div>
 
-        <!-- 6 · Parte 2 (golpes 60 a 64) -->
-        <div id="e7" class="scene escena fondo-neon clip" data-start="27.540" data-duration="2.146" data-b0="60" data-d0="-0.15" data-b1="64" data-d1="0.15">
+        <!-- 6 · Parte 2 (golpes 64 a 68) -->
+        <div id="e7" class="scene escena fondo-neon clip" data-start="29.386" data-duration="2.146" data-b0="64" data-d0="-0.15" data-b1="68" data-d1="0.15">
             <div class="grilla"></div>
             <div class="parte" id="parte2">PARTE 2</div>
             <div class="grande web" id="web">WEB</div>
             <div class="bajada verde" id="programacion">programación</div>
         </div>
 
-        <!-- 7 · De etiquetas a página publicada, del motor (golpes 64 a 88) -->
+        <!-- 7 · De etiquetas a página publicada, del motor (golpes 68 a 92) -->
         <div id="e8" class="scene escena" style="background: var(--fondo); visibility: hidden;">
-            <video id="v-web" class="clip-motor clip" src="assets/web.mp4" data-start="29.386" data-duration="11.526" data-b0="64" data-d0="-0.15" data-b1="88" data-d1="0.3" data-has-audio="true" data-volume="0.45"></video>
+            <video id="v-web" class="clip-motor clip" src="assets/web.mp4" data-start="31.232" data-duration="11.526" data-b0="68" data-d0="-0.15" data-b1="92" data-d1="0.3" data-has-audio="true" data-volume="0.45"></video>
             <div class="rotulo" id="rotulo8a">Páginas web<br><span class="verde">de verdad</span></div>
             <div class="rotulo" id="rotulo8b">Publicadas<br><span class="verde">en internet</span></div>
         </div>
 
-        <!-- 8 · Trabajos terminados (golpes 88 a 104): dos catálogos de los alumnos y el Bingo de la Expo (capturar.mjs) -->
-        <div id="e9" class="scene escena fondo-neon clip" data-start="40.462" data-duration="7.684" data-b0="88" data-d0="-0.15" data-b1="104" data-d1="0.15">
+        <!-- 8 · Trabajos terminados (golpes 92 a 108): dos catálogos de los alumnos y el Bingo de la Expo (capturar.mjs) -->
+        <div id="e9" class="scene escena fondo-neon clip" data-start="42.308" data-duration="7.684" data-b0="92" data-d0="-0.15" data-b1="108" data-d1="0.15">
             <div class="grilla"></div>
             <div class="rotulo" id="rotulo9">Hecho este año<br><span class="verde">en el curso</span></div>
             <div class="marco" id="m1"><img id="i1" src="assets/trabajo-bambu.png" alt="El catálogo de Bambú costuras" /></div>
@@ -246,8 +247,8 @@
             <div class="etiqueta" id="l3">El Bingo de la Expo</div>
         </div>
 
-        <!-- 9 · El giro: así es una clase (golpes 104 a 116) -->
-        <div id="e10" class="scene escena clip" style="background: #17181c;" data-start="47.846" data-duration="5.838" data-b0="104" data-d0="-0.15" data-b1="116" data-d1="0.15">
+        <!-- 9 · El giro: así es una clase (golpes 108 a 122) -->
+        <div id="e10" class="scene escena clip" style="background: #17181c;" data-start="49.692" data-duration="6.761" data-b0="108" data-d0="-0.15" data-b1="122" data-d1="0.15">
             <div class="leccion" id="leccion">
                 <img src="assets/leccion-ejercicio.png" alt="Un ejercicio de la plataforma: Python arma la tarjeta de un producto" />
                 <div class="anillo" id="anillo"></div>
@@ -257,8 +258,8 @@
             <div class="frase media" id="f10b" style="top: 900px; font-size: 70px;">con ejercicios que se corrigen solos<br><span class="cian">y animadas, como este video</span></div>
         </div>
 
-        <!-- 10 · El curso (golpes 116 a 128) -->
-        <div id="e11" class="scene escena fondo-neon clip" data-start="53.384" data-duration="5.838" data-b0="116" data-d0="-0.15" data-b1="128" data-d1="0.15">
+        <!-- 10 · El curso (golpes 122 a 136) -->
+        <div id="e11" class="scene escena fondo-neon clip" data-start="56.153" data-duration="6.761" data-b0="122" data-d0="-0.15" data-b1="136" data-d1="0.15">
             <div class="grilla" id="grilla11"></div>
             <div class="logo" id="logo"><img src="assets/logo-cfp.png" alt="CFP N° 401 Ensenada · Laura Vicuña" /></div>
             <div class="titulo-curso">
@@ -273,32 +274,35 @@
             </div>
         </div>
 
-        <!-- 11 · La inscripción, con el viernes 4 bien grande (golpes 128 a 144) -->
-        <div id="e12" class="scene escena fondo-neon clip" data-start="58.922" data-duration="7.684" data-b0="128" data-d0="-0.15" data-b1="144" data-d1="0.15">
+        <!-- 11 · La inscripción, el viernes 4, bien grande (golpes 136 a 152) -->
+        <div id="e12" class="scene escena fondo-neon clip" data-start="62.614" data-duration="7.684" data-b0="136" data-d0="-0.15" data-b1="152" data-d1="0.15">
             <div class="grilla" id="grilla12"></div>
             <div class="insc-rot" id="insc-rot">INSCRIPCIONES</div>
-            <div class="insc-fecha" id="insc-fecha">1 al 4 de<br>diciembre</div>
+            <div class="insc-fecha" id="insc-fecha">Viernes 4<br>de diciembre</div>
             <div class="insc-req" id="insc-req">Mayores de 16 · 2 fotocopias del DNI</div>
+            <!-- Desde el 30/11 la inscripción es solo el viernes 4: la fecha va arriba y el cartel dice quién -->
             <div class="viernes" id="viernes">
-                <div class="dia">Viernes 4</div>
-                <div class="mes">de diciembre</div>
-                <div class="quien">inscribe y responde tus dudas<br><span class="cian">el instructor del curso</span></div>
+                <div class="quien">Te inscribe y responde<br>tus dudas</div>
+                <div class="instructor">el instructor<br>del curso</div>
             </div>
         </div>
 
-        <!-- 12 · La encuesta, y la salida que empalma con el principio (golpes 144 a 164) -->
-        <div id="e13" class="scene escena fondo-neon clip" data-start="66.306" data-duration="9.380" data-b0="144" data-d0="-0.15" data-b1="164">
+        <!-- 12 · Los días y el horario, y la salida que empalma con el principio (golpes 152 a 172). Hasta el 30/11
+             era la encuesta de horarios con su QR: se sacó, porque los días ya los fija el salón (los otros cursos)
+             y la encuesta se retoma después de la inscripción -->
+        <div id="e13" class="scene escena fondo-neon clip" data-start="69.998" data-duration="9.380" data-b0="152" data-d0="-0.15" data-b1="172">
             <div class="grilla" id="grilla13"></div>
-            <div class="enc-titulo" id="enc-titulo">¿Te interesa?</div>
-            <div class="enc-texto" id="enc-texto">Completá la encuesta de horarios:<br><span class="verde">tarda un minuto</span></div>
-            <div class="enc-qr" id="enc-qr"><img src="assets/qr-encuesta.svg" alt="QR de la encuesta" /></div>
-            <div class="enc-link" id="enc-link">cfp401-ensenada.github.io/encuesta</div>
-            <div class="enc-desc" id="enc-desc">El link también está en la descripción</div>
+            <div class="cur-rot" id="cur-rot">LAS CLASES</div>
+            <div class="cur-fijo" id="cur-fijo">Viernes</div>
+            <div class="cur-hora" id="cur-hora">13:20 a 16:40 h</div>
+            <div class="cur-otro" id="cur-otro">+ lunes o martes</div>
+            <div class="cur-nota" id="cur-nota">a confirmar · mismo horario</div>
+            <div class="cur-espera" id="cur-espera">¡Te esperamos<br>el viernes 4!</div>
         </div>
 
         <!-- La música: arranca 8 golpes antes del drop (así el drop cae en el primer corte) y armar-version.py la arma con
              tramos de la pista para que dure lo mismo que el video y termine en un compás (loop) -->
-        <audio id="musica" src="assets/musica.mp3" data-start="0.000" data-duration="75.686" data-b0="0" data-b1="164" data-media-start="0" data-volume="0.85" data-fade-in="0.02" data-fade-out="0.08"></audio>
+        <audio id="musica" src="assets/musica.mp3" data-start="0.000" data-duration="79.378" data-b0="0" data-b1="172" data-media-start="0" data-volume="0.85" data-fade-in="0.02" data-fade-out="0.08"></audio>
     </div>
 
     <script>
@@ -324,7 +328,7 @@
         tl.fromTo("#grilla1", { y: 0 }, { y: 180, duration: C(8) + 0.35, ease: "none" }, 0);
         // Las frases entran cuando la voz las dice (no en el golpe): con la toma del 27/11, "en marzo"
         // cae en 1,40 s y "programar" en 2,52 s del video (VOZ en armar-version.py); entran apenas antes
-        const EN_MARZO = 1.34, PROGRAMAR = 2.46;
+        const EN_MARZO = 1.58, PROGRAMAR = 2.58;
         entra("#f1a", 0.05); sale("#f1a", EN_MARZO - 0.1);
         entra("#f1b", EN_MARZO); sale("#f1b", PROGRAMAR - 0.1);
         tl.fromTo("#f1c", { scale: 2.4, opacity: 0, rotation: -6 }, { scale: 1, opacity: 1, rotation: -3, duration: 0.22, ease: "power4.out" }, PROGRAMAR);
@@ -332,117 +336,125 @@
         tl.to("#cel1", { scale: 1.35, y: -120, duration: C(8) - PROGRAMAR, ease: "power1.in" }, PROGRAMAR);
 
         // ---- 2 · Desde cero ----
-        mostrar("#e3", 8, 16);
+        mostrar("#e3", 8, 18);
         tl.fromTo("#rotulo3", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, C(8) + 0.2);
         tl.to("#rotulo3", { opacity: 0, duration: 0.2 }, b(11.6));
 
         // ---- 3 · Parte 1 ----
-        tl.fromTo("#parte1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, b(16));
-        tl.fromTo("#ia", { scale: 3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "power4.out" }, b(17));
-        tl.fromTo("#generativa", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(18));
-        tl.to("#ia", { scale: 1.06, duration: b(2), ease: "none" }, b(18));
+        tl.fromTo("#parte1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, b(18));
+        tl.fromTo("#ia", { scale: 3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "power4.out" }, b(19.8));   // con "inteligencia", que ya no va apurada
+        tl.fromTo("#generativa", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(20.8));
+        tl.to("#ia", { scale: 1.06, duration: b(3.2), ease: "none" }, b(20.8));
 
         // ---- 4 · La IA por dentro ----
-        mostrar("#e5", 20, 40);
-        tl.fromTo("#rotulo5", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(20) + 0.1);
+        mostrar("#e5", 24, 44);
+        tl.fromTo("#rotulo5", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(24) + 0.1);
 
         // ---- 5 · Lo que se hace con la IA ----
         // Pedirle bien las cosas (8 golpes: que se alcance a leer el pedido y la respuesta)
-        entra("#f6a", b(40));
-        ["#chip1", "#chip2", "#chip3"].forEach((sel, i) => tl.fromTo(sel, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(2.5)" }, b(40.5 + i * 0.5)));
-        tl.fromTo("#pide", { x: 300, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "expo.out" }, b(40.6));
-        tl.fromTo("#contesta", { clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0% 0 0)", duration: b(2.4), ease: "none" }, b(44.4));
-        sale("#f6a", b(44.4) - 0.1);
-        tl.to("#chat", { x: -1100, duration: 0.2, ease: "power3.in" }, b(47.4) - 0.12);
+        entra("#f6a", b(44));
+        ["#chip1", "#chip2", "#chip3"].forEach((sel, i) => tl.fromTo(sel, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(2.5)" }, b(44.5 + i * 0.5)));
+        tl.fromTo("#pide", { x: 300, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "expo.out" }, b(44.6));
+        tl.fromTo("#contesta", { clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0% 0 0)", duration: b(2.4), ease: "none" }, b(48.4));
+        sale("#f6a", b(48.4) - 0.1);
+        tl.to("#chat", { x: -1100, duration: 0.2, ease: "power3.in" }, b(51.4) - 0.12);
         // Crear textos e imágenes: la imagen se arma de a pedacitos
-        entra("#f6b", b(44.4));
-        tl.fromTo("#imagen", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(1.8)" }, b(47.4));
-        [4, 0, 8, 2, 6, 1, 7, 3, 5].forEach((n, i) => tl.to(`#imagen .tesela:nth-of-type(${n + 2})`, { scale: 0, rotation: 90, duration: 0.18, ease: "power2.in" }, b(47.7 + i * 0.25)));
-        late("#imagen", b(49.4), 1.05);
-        sale("#f6b", b(50) - 0.1);
-        tl.to("#imagen", { scale: 0, rotation: -12, duration: 0.18, ease: "power3.in" }, b(50) - 0.12);
+        entra("#f6b", b(48.4));
+        tl.fromTo("#imagen", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(1.8)" }, b(51.4));
+        // cada 0,15 golpes: el último cuadrado se va en b(52.9), antes del latido, y la imagen se ve entera
+        // antes de irse (a 0,25 el último seguía ahí cuando la imagen salía; 30/11)
+        [4, 0, 8, 2, 6, 1, 7, 3, 5].forEach((n, i) => tl.to(`#imagen .tesela:nth-of-type(${n + 2})`, { scale: 0, rotation: 90, duration: 0.14, ease: "power2.in" }, b(51.7 + i * 0.15)));
+        late("#imagen", b(53.4), 1.05);
+        sale("#f6b", b(54) - 0.1);
+        // también se desvanece: el "latido" de b(53.4) termina después de que arranca esta salida y le
+        // devolvía la escala, y la torta quedaba de fondo en "darte cuenta" (29/11)
+        tl.to("#imagen", { scale: 0, opacity: 0, rotation: -12, duration: 0.18, ease: "power3.in" }, b(54) - 0.12);
         // Darte cuenta cuándo se equivoca (8 golpes: leer el dato, y después tacharlo)
-        entra("#f6c", b(50));
-        tl.fromTo("#mentira", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "expo.out" }, b(50.5));
+        entra("#f6c", b(54));
+        tl.fromTo("#mentira", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "expo.out" }, b(54.5));
         // se tacha cuando la voz dice "se equivoca"
-        tl.to("#tachado", { width: "116%", duration: b(0.5), ease: "power2.out" }, b(54.5));
-        tl.fromTo("#mentira", { x: 0 }, { keyframes: [{ x: -18 }, { x: 16 }, { x: -10 }, { x: 0 }], duration: 0.3 }, b(54.5));
-        tl.fromTo("#alerta", { scale: 0, rotation: -8 }, { scale: 1, rotation: -3, duration: 0.3, ease: "back.out(2.5)" }, b(55));
+        tl.to("#tachado", { width: "116%", duration: b(0.5), ease: "power2.out" }, b(58.5));
+        tl.fromTo("#mentira", { x: 0 }, { keyframes: [{ x: -18 }, { x: 16 }, { x: -10 }, { x: 0 }], duration: 0.3 }, b(58.5));
+        tl.fromTo("#alerta", { scale: 0, rotation: -8 }, { scale: 1, rotation: -3, duration: 0.3, ease: "back.out(2.5)" }, b(59));
 
         // ---- 6 · Parte 2 ----
-        tl.fromTo("#parte2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, b(60));
-        tl.fromTo("#web", { scale: 3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "power4.out" }, b(61));
-        tl.fromTo("#programacion", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(62));
-        tl.to("#web", { scale: 1.06, duration: b(2), ease: "none" }, b(62));
+        tl.fromTo("#parte2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, b(64));
+        tl.fromTo("#web", { scale: 3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "power4.out" }, b(65));
+        tl.fromTo("#programacion", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(66));
+        tl.to("#web", { scale: 1.06, duration: b(2), ease: "none" }, b(66));
 
-        // ---- 7 · De etiquetas a página publicada (las etiquetas usan la parte de arriba hasta el golpe 74) ----
-        mostrar("#e8", 64, 88);
-        entra("#rotulo8a", b(74));
-        sale("#rotulo8a", b(77.6) - 0.1);
-        entra("#rotulo8b", b(77.6));
+        // ---- 7 · De etiquetas a página publicada (las etiquetas usan la parte de arriba hasta el golpe 78) ----
+        mostrar("#e8", 68, 92);
+        entra("#rotulo8a", b(78));
+        sale("#rotulo8a", b(81.6) - 0.1);
+        entra("#rotulo8b", b(81.6));
 
         // ---- 8 · Trabajos terminados: un celular por compás, y al final los tres juntos ----
-        tl.fromTo("#rotulo9", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(88));
+        tl.fromTo("#rotulo9", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, b(92));
         // Cuánto baja cada captura adentro del celular (como mucho: alto de la captura a 472 px de ancho, menos 872 de pantalla)
         const RECORRIDO = [-1900, -900, -120];
         ["1", "2", "3"].forEach((n, i) => {
-            const en = b(88 + i * 4);
+            const en = b(92 + i * 4);
             tl.fromTo(`#m${n}`, { x: 1100, rotation: 14 }, { x: 0, rotation: 0, duration: 0.3, ease: "expo.out" }, en);
             tl.fromTo(`#i${n}`, { y: 0 }, { y: RECORRIDO[i], duration: b(3.4), ease: "power1.inOut" }, en + 0.2);
             entra(`#l${n}`, en + 0.05, 1.4);
             if (i < 2) {
-                tl.to(`#m${n}`, { x: -1100, rotation: -14, duration: 0.22, ease: "power3.in" }, b(92 + i * 4) - 0.2);
-                tl.to(`#l${n}`, { opacity: 0, duration: 0.12 }, b(92 + i * 4) - 0.15);
+                tl.to(`#m${n}`, { x: -1100, rotation: -14, duration: 0.22, ease: "power3.in" }, b(96 + i * 4) - 0.2);
+                tl.to(`#l${n}`, { opacity: 0, duration: 0.12 }, b(96 + i * 4) - 0.15);
             }
         });
         // Los tres en abanico
-        tl.to("#l3", { opacity: 0, duration: 0.12 }, b(100) - 0.15);
-        tl.fromTo("#m1", { x: -1100, rotation: -14 }, { x: -300, rotation: -10, scale: 0.72, duration: 0.3, ease: "expo.out" }, b(100));
-        tl.fromTo("#m2", { x: 1100, rotation: 14 }, { x: 300, rotation: 10, scale: 0.72, duration: 0.3, ease: "expo.out" }, b(100));
-        tl.to("#m3", { scale: 0.82, duration: 0.3, ease: "expo.out" }, b(100));
-        tl.set("#m3", { zIndex: 2 }, b(100));
-        late("#m3", b(102), 0.88);
+        tl.to("#l3", { opacity: 0, duration: 0.12 }, b(104) - 0.15);
+        tl.fromTo("#m1", { x: -1100, rotation: -14 }, { x: -300, rotation: -10, scale: 0.72, duration: 0.3, ease: "expo.out" }, b(104));
+        tl.fromTo("#m2", { x: 1100, rotation: 14 }, { x: 300, rotation: 10, scale: 0.72, duration: 0.3, ease: "expo.out" }, b(104));
+        tl.to("#m3", { scale: 0.82, duration: 0.3, ease: "expo.out" }, b(104));
+        tl.set("#m3", { zIndex: 2 }, b(104));
+        late("#m3", b(106), 0.88);
 
         // ---- 9 · El giro: así es una clase ----
         // Arranca de cerca en la tarjeta que armó Python y sube hasta el código y el "✓ Resuelto"
-        tl.fromTo("#leccion", { scale: 1.3, x: -162, y: -4495 }, { scale: 1, x: 0, y: 0, duration: b(2.5), ease: "expo.inOut" }, b(104) + 0.05);
-        tl.fromTo("#anillo", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, b(105.4));
-        late("#anillo", b(106.4), 1.12);
-        tl.to("#velo", { opacity: 1, duration: 0.3 }, b(105.6) - 0.15);
-        entra("#f10a", b(105.6), 2.2);
-        entra("#f10b", b(107.2));
-        late("#f10a", b(112), 1.06);
+        tl.fromTo("#leccion", { scale: 1.3, x: -162, y: -4495 }, { scale: 1, x: 0, y: 0, duration: b(2.5), ease: "expo.inOut" }, b(108) + 0.05);
+        tl.fromTo("#anillo", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, b(109.4));
+        late("#anillo", b(110.4), 1.12);
+        tl.to("#velo", { opacity: 1, duration: 0.3 }, b(109.6) - 0.15);
+        entra("#f10a", b(109.6), 2.2);
+        entra("#f10b", b(111.2));
+        late("#f10a", b(116), 1.06);
 
         // ---- 10 · El curso ----
-        tl.fromTo("#grilla11", { y: 0 }, { y: 90, duration: b(12), ease: "none" }, b(116));
-        tl.fromTo("#logo", { opacity: 0, scale: 0.6, rotation: -6 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(2)" }, b(116));
-        entra("#t1", b(117)); entra("#t2", b(118), 2.2); entra("#t3", b(119));
-        ["#d1", "#d2", "#d3"].forEach((sel, i) => tl.fromTo(sel, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(2.5)" }, b(120 + i * 0.5)));
-        late("#t2", b(122), 1.05);
-        late("#t2", b(126), 1.05);
+        tl.fromTo("#grilla11", { y: 0 }, { y: 90, duration: b(14), ease: "none" }, b(122));
+        tl.fromTo("#logo", { opacity: 0, scale: 0.6, rotation: -6 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(2)" }, b(122));
+        entra("#t1", b(123)); entra("#t2", b(124), 2.2); entra("#t3", b(125));
+        ["#d1", "#d2", "#d3"].forEach((sel, i) => tl.fromTo(sel, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(2.5)" }, b(126 + i * 0.5)));
+        late("#t2", b(128), 1.05);
+        late("#t2", b(132), 1.05);
 
         // ---- 11 · La inscripción ----
-        tl.fromTo("#grilla12", { y: 0 }, { y: 90, duration: b(16), ease: "none" }, b(128));
-        tl.fromTo("#insc-rot", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2 }, b(128));
-        entra("#insc-fecha", b(128) + 0.1, 1.5);
-        tl.fromTo("#insc-req", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, b(129.5));
-        tl.fromTo("#viernes", { y: 400, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, b(134));
-        late("#viernes", b(136), 1.04);
-        late("#viernes", b(140), 1.04);
+        tl.fromTo("#grilla12", { y: 0 }, { y: 90, duration: b(18), ease: "none" }, b(136));
+        tl.fromTo("#insc-rot", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2 }, b(136));
+        entra("#insc-fecha", b(136) + 0.1, 1.5);
+        tl.fromTo("#insc-req", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, b(137.5));
+        // con "El viernes 4" (la voz entra en el golpe 138) late la fecha, y con "estoy yo" entra el cartel
+        late("#insc-fecha", b(138) + 0.15, 1.06);
+        tl.fromTo("#viernes", { y: 400, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, b(138.6));
+        late("#viernes", b(144), 1.04);
+        late("#viernes", b(148), 1.04);
 
-        // ---- 12 · La encuesta, y la salida en loop ----
+        // ---- 12 · Los días y el horario, y la salida en loop ----
         // La grilla termina donde arranca la del principio (corrida 0 de 90 px), así el último cuadro empalma con el primero
-        tl.fromTo("#grilla13", { y: -180 }, { y: 0, duration: b(20), ease: "none" }, b(144));
-        entra("#enc-titulo", b(144), 2);
-        tl.fromTo("#enc-texto", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.25 }, b(145));
-        tl.fromTo("#enc-qr", { scale: 0.4, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.4, ease: "back.out(1.8)" }, b(146));
-        tl.fromTo("#enc-link", { opacity: 0 }, { opacity: 1, duration: 0.3 }, b(147));
-        tl.fromTo("#enc-desc", { opacity: 0 }, { opacity: 1, duration: 0.3 }, b(148));
-        late("#enc-qr", b(152), 1.04);
-        late("#enc-qr", b(156), 1.04);
+        tl.fromTo("#grilla13", { y: -180 }, { y: 0, duration: b(20), ease: "none" }, b(152));
+        tl.fromTo("#cur-rot", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2 }, b(152));
+        entra("#cur-fijo", b(152) + 0.1, 2);
+        tl.fromTo("#cur-hora", { y: 300, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, b(153.5));
+        entra("#cur-otro", b(155), 1.6);
+        tl.fromTo("#cur-nota", { opacity: 0 }, { opacity: 1, duration: 0.3 }, b(155.7));
+        // con "Te esperamos el viernes 4" (la voz entra en el golpe 158)
+        entra("#cur-espera", b(158), 1.5);
+        late("#cur-espera", b(158) + 0.9, 1.05);   // con "viernes"
+        late("#cur-hora", b(164), 1.04);
         // Todo sale de golpe hacia la izquierda y queda solo el fondo: el video vuelve a empezar con el celular entrando
-        ["#enc-titulo", "#enc-texto", "#enc-qr", "#enc-link", "#enc-desc"].forEach((sel, i) =>
-            tl.to(sel, { x: -1200, duration: 0.3, ease: "power3.in" }, b(162) + i * 0.05));
+        ["#cur-rot", "#cur-fijo", "#cur-hora", "#cur-otro", "#cur-nota", "#cur-espera"].forEach((sel, i) =>
+            tl.to(sel, { x: -1200, duration: 0.3, ease: "power3.in" }, b(170) + i * 0.05));
 
         // Las transiciones, cada una en un golpe
         HyperShader.init({
@@ -451,16 +463,16 @@
             scenes: ["e1", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13"],
             transitions: [
                 { time: C(8), shader: "glitch", duration: 0.3 },
-                { time: C(16), shader: "flash-through-white", duration: 0.3 },
-                { time: C(20), shader: "cinematic-zoom", duration: 0.3 },
-                { time: C(40), shader: "whip-pan", duration: 0.3 },
-                { time: C(60), shader: "glitch", duration: 0.3 },
-                { time: C(64), shader: "cinematic-zoom", duration: 0.3 },
-                { time: C(88), shader: "whip-pan", duration: 0.3 },
-                { time: C(104), shader: "chromatic-split", duration: 0.3 },
-                { time: C(116), shader: "flash-through-white", duration: 0.3 },
-                { time: C(128), shader: "whip-pan", duration: 0.3 },
-                { time: C(144), shader: "cinematic-zoom", duration: 0.3 },
+                { time: C(18), shader: "flash-through-white", duration: 0.3 },
+                { time: C(24), shader: "cinematic-zoom", duration: 0.3 },
+                { time: C(44), shader: "whip-pan", duration: 0.3 },
+                { time: C(64), shader: "glitch", duration: 0.3 },
+                { time: C(68), shader: "cinematic-zoom", duration: 0.3 },
+                { time: C(92), shader: "whip-pan", duration: 0.3 },
+                { time: C(108), shader: "chromatic-split", duration: 0.3 },
+                { time: C(122), shader: "flash-through-white", duration: 0.3 },
+                { time: C(136), shader: "whip-pan", duration: 0.3 },
+                { time: C(152), shader: "cinematic-zoom", duration: 0.3 },
             ],
             timeline: tl,
         });

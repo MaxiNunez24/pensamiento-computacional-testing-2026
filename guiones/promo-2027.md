@@ -52,8 +52,8 @@ suben). `armar-version.py` los pone en su golpe, los limpia y baja la música mi
 | 07 | 88 | Este año armamos catálogos para emprendimientos de la zona, y hasta el Bingo de la Expo. |
 | 08 | 104 | Y las clases son así: con ejercicios que se corrigen solos, y animadas como este video. |
 | 09 | 116 | Usuaria o usuario de IA generativa y Programación Web, en el CFP 401. |
-| 10 | 128 | Inscripciones del 1 al 4 de diciembre. El viernes 4 estoy yo para inscribirte y responder tus dudas. |
-| 11 | 144 | Y si te interesa, por favor completá la encuesta de horarios: tarda un minuto. Te esperamos el viernes 4 en las inscripciones. |
+| 10 | 128 | Inscripciones ~~del 1 al 4 de diciembre~~. El viernes 4 estoy yo para inscribirte y responder tus dudas. *(30/11: la inscripción es solo el viernes 4; se corta el audio)* |
+| 11 | 144 | ~~Y si te interesa, por favor completá la encuesta de horarios: tarda un minuto.~~ Te esperamos el viernes 4 en las inscripciones. *(30/11: sin la encuesta, que se retoma después de la inscripción; la última pantalla muestra: viernes de 13:20 a 16:40 h, + lunes o martes, a confirmar, con el mismo horario)* |
 
 **La idea que lo ordena:** el video **es** una clase animada. Al final se revela que está hecho con
 el mismo motor de las clases, y eso es la prueba de lo que promete.

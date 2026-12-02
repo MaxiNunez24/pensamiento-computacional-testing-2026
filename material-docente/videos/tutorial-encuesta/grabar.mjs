@@ -161,8 +161,8 @@ await espera(2600);
 await paso('dias');
 await llevarA(pagina.locator('.fichas'));
 await mostrarDedo(true);
-await tocar(pagina.locator('label.ficha', { hasText: 'Martes' }), 450);
-await tocar(pagina.locator('label.ficha', { hasText: 'Jueves' }), 900);
+// desde el 30/11 el viernes ya viene marcado y se elige el otro día: lunes o martes
+await tocar(pagina.locator('label.ficha', { hasText: 'Martes' }), 900);
 
 // 2 · El horario: tocar la barra y ajustar con las flechitas
 await paso('horario');
@@ -212,7 +212,7 @@ await espera(300);
 await navegador.close();
 
 if (!enviado) throw new Error('La encuesta no llegó a enviarse');
-if (enviado.dias.length !== 2 || enviado.horarios.length !== 2 || !enviado.consentimiento) {
+if (enviado.dias.length !== 1 || enviado.horarios.length !== 2 || !enviado.consentimiento) {
     throw new Error(`Se envió algo distinto de lo esperado: ${JSON.stringify(enviado)}`);
 }
 
