@@ -1,0 +1,455 @@
+---
+title: "Tkinter II: tu programa de escritorio"
+description: "Pestañas, una tabla, guardar en un archivo y, al final, un .exe que se abre con doble clic en cualquier compu con Windows, sin Python ni VS Code. Como el Bot SiGeS."
+---
+
+import OpcionMultiple from '../../../components/OpcionMultiple.astro';
+
+export const b = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+
+:::caution[Esta clase se hace en VS Code, no acá]
+Igual que <a href={b + 'mas-alla/tkinter/'}>Tkinter: ventanas con botones</a>: acá leés y copiás, y
+en VS Code lo ejecutás. Si no hiciste esa clase, empezá por ahí: esta sigue desde la **lista de
+presentes**.
+:::
+
+## El problema
+
+La lista de presentes anda. Pero para usarla hay que abrir VS Code, abrir la carpeta y tocar el ▶.
+La preceptora no va a hacer eso: quiere un **ícono en el escritorio**, hacer **doble clic** y que
+se abra el programa. Y al cerrar, no quiere perder la lista de hoy.
+
+Eso es exactamente lo que hace el **Bot SiGeS**: es un programa de Python con ventanas de Tkinter,
+con **pestañas**, que se entrega como un **.exe**. La preceptora no tiene Python instalado y no le
+hace falta.
+
+En esta clase tu lista de presentes llega a lo mismo:
+
+1. **Se ve como un programa de Windows** (con `ttk`).
+2. Tiene **pestañas**: tomar lista, guardar y abrir, ayuda.
+3. Muestra los presentes en una **tabla**, con la hora de llegada.
+4. **Guarda** la lista en un archivo que abre Excel, y la vuelve a **abrir**.
+5. Se convierte en un **.exe** que te llevás en un pendrive.
+
+:::tip[¿Es un programa "de verdad"?]
+Sí: es un **programa de escritorio**. Abre ventanas propias de Windows, no usa el navegador ni
+internet. El .exe lleva **Python adentro**, por eso anda en una compu que no lo tiene instalado.
+:::
+
+## ttk: que se vea como Windows
+
+Los botones de `tk` se ven un poco viejos. Tkinter trae una segunda versión de cada widget, en
+**`ttk`**, que usa el aspecto del sistema: en Windows se ven como los botones de cualquier
+programa. Se importa aparte, y se usa igual:
+
+```python
+import tkinter as tk
+from tkinter import ttk
+
+ventana = tk.Tk()
+ventana.title("Comparar")
+
+tk.Button(ventana, text="Botón de tk").pack(pady=10)
+ttk.Button(ventana, text="Botón de ttk").pack(pady=10)
+
+ventana.mainloop()
+```
+
+Ejecutalo y compará los dos botones. De ahora en más, usamos los de `ttk`: `ttk.Button`,
+`ttk.Label`, `ttk.Entry`, `ttk.Frame`.
+
+:::note[Una diferencia con tk]
+Los widgets de `ttk` no aceptan `fg` ni `bg` para los colores: el aspecto lo pone el sistema.
+`ventana = tk.Tk()` sigue siendo de `tk`, y `messagebox` también.
+:::
+
+## Pestañas
+
+Cuando un programa tiene muchas cosas, no van todas en la misma pantalla: se reparten en
+**pestañas**, como las de una planilla de Excel o las del navegador. En Tkinter, el widget de las
+pestañas es **`ttk.Notebook`** (un cuaderno, con una hoja por pestaña):
+
+```python
+import tkinter as tk
+from tkinter import ttk
+
+ventana = tk.Tk()
+ventana.title("Pestañas")
+ventana.geometry("400x250")
+
+pestanas = ttk.Notebook(ventana)
+pestanas.pack(fill="both", expand=True, padx=10, pady=10)
+
+hoja_1 = ttk.Frame(pestanas, padding=10)
+hoja_2 = ttk.Frame(pestanas, padding=10)
+pestanas.add(hoja_1, text="Primera")
+pestanas.add(hoja_2, text="Segunda")
+
+ttk.Label(hoja_1, text="Esto está en la primera pestaña").pack()
+ttk.Button(hoja_2, text="Y esto en la segunda").pack()
+
+ventana.mainloop()
+```
+
+- **`ttk.Frame`** es un **marco**: una caja vacía donde van otros widgets. Cada pestaña es un
+  marco.
+- **`pestanas.add(marco, text=...)`** agrega el marco como pestaña, con ese título.
+- Los widgets de cada pestaña se crean **adentro de su marco**: fijate que el Label dice
+  `hoja_1` y no `ventana`.
+- **`fill="both", expand=True`** hace que las pestañas ocupen toda la ventana, aunque la
+  agrandes.
+
+<OpcionMultiple titulo="Chequeo: dónde aparece" opciones={[
+  { texto: "En la segunda pestaña, porque el botón se creó adentro de hoja_2.", correcta: true, explicacion: "Exacto. El primer dato que le pasás a cualquier widget es dónde va. Con hoja_2, va en la segunda pestaña, sin importar en qué orden escribiste las líneas." },
+  { texto: "En la primera, porque es la que se ve al abrir.", explicacion: "La primera es la que se ve al abrir, pero el botón no está ahí: está en el marco hoja_2, que es la segunda pestaña." },
+  { texto: "Abajo de las pestañas, en la ventana.", explicacion: "Para eso tendría que decir ventana. Dice hoja_2, así que va adentro de esa pestaña." },
+]}>
+Si escribís `ttk.Button(hoja_2, text="Guardar").pack()`, ¿dónde aparece el botón?
+</OpcionMultiple>
+
+## Una tabla
+
+El `Listbox` de la clase anterior muestra una sola columna. Para mostrar **varias** (el nombre y
+la hora de llegada), está **`ttk.Treeview`**: una tabla con títulos, como una planilla.
+
+```python
+tabla = ttk.Treeview(ventana, columns=("nombre", "hora"), show="headings", height=8)
+tabla.heading("nombre", text="Nombre")      # el título de cada columna
+tabla.heading("hora", text="Llegó")
+tabla.pack()
+
+tabla.insert("", tk.END, values=("Ana", "13:25"))   # agregar una fila al final
+tabla.get_children()                                # todas las filas
+tabla.item(fila, "values")                          # los datos de una fila: ('Ana', '13:25')
+tabla.selection()                                   # las filas que eligió el usuario
+tabla.delete(fila)                                  # borrar una fila
+```
+
+- `columns` son los **nombres internos** de las columnas; lo que se lee arriba lo pone `heading`.
+- `show="headings"` muestra solo las columnas, sin una columna extra vacía a la izquierda.
+- El `""` del `insert` quiere decir "en el primer nivel": el Treeview también sirve para árboles,
+  como las carpetas del explorador, pero acá no lo usamos.
+
+:::note[📦 La hora de llegada: datetime]
+Para anotar a qué hora llegó cada uno, el módulo `datetime` (viene con Python) sabe la hora de la
+compu:
+
+```python
+from datetime import datetime
+
+datetime.now().strftime("%H:%M")      # '13:25'  (hora y minutos)
+datetime.now().strftime("%Y-%m-%d")   # '2026-12-02'  (la fecha, para el nombre del archivo)
+```
+:::
+
+## Guardar y abrir
+
+Si la lista vive solo en la ventana, al cerrar el programa se pierde. La guardamos en un **CSV**,
+como la planilla del Bot SiGeS, y así también se puede abrir con Excel.
+
+Para que la persona elija **dónde** guardarla, Tkinter trae las ventanas de siempre de Windows
+para guardar y abrir archivos, en **`filedialog`**:
+
+```python
+from tkinter import filedialog
+
+ruta = filedialog.asksaveasfilename(defaultextension=".csv")   # la de "Guardar como"
+ruta = filedialog.askopenfilename()                            # la de "Abrir"
+```
+
+Las dos devuelven la **ruta** del archivo que eligió, como texto. Si cierra la ventana sin elegir,
+devuelven `""`: hay que fijarse antes de seguir.
+
+<OpcionMultiple titulo="Chequeo: el punto y coma" opciones={[
+  { texto: "Porque Excel en castellano separa las columnas con punto y coma, y con coma pondría todo en una sola columna.", correcta: true, explicacion: "Exacto. En la configuración de Argentina la coma es la de los decimales (3,5), así que Excel espera punto y coma entre columnas. Con delimiter=\";\" el archivo se abre con doble clic y cada dato queda en su columna." },
+  { texto: "Porque el módulo csv no acepta comas.", explicacion: "Acepta comas: es lo que usa si no le decís nada. El punto y coma es por cómo abre el archivo Excel en castellano." },
+  { texto: "Da lo mismo, es una cuestión de gusto.", explicacion: "No da lo mismo: con comas, Excel en castellano muestra toda la fila en la columna A." },
+]}>
+En el programa de abajo, el CSV se guarda con `delimiter=";"`. ¿Por qué no con comas?
+</OpcionMultiple>
+
+También va `encoding="utf-8-sig"`: es UTF-8 con una marca al principio que le avisa a Excel que
+hay tildes y eñes. Sin esa marca, Excel muestra `PeÃ±a` en vez de `Peña`.
+
+## El programa completo
+
+Todo junto, ordenado con una **clase** como en la clase anterior: cada pestaña se arma en su
+propio método, y lo que hacen los botones son los otros métodos. Creá un archivo `presentes.py` y
+copiá esto:
+
+```python
+import csv
+import tkinter as tk
+from datetime import datetime
+from tkinter import filedialog, messagebox, ttk
+
+
+class Presentes:
+    def __init__(self, ventana):
+        self.ventana = ventana
+        ventana.title("Lista de presentes")
+        ventana.geometry("460x420")
+
+        pestanas = ttk.Notebook(ventana)
+        pestanas.pack(fill="both", expand=True, padx=10, pady=10)
+
+        lista = ttk.Frame(pestanas, padding=10)
+        archivo = ttk.Frame(pestanas, padding=10)
+        ayuda = ttk.Frame(pestanas, padding=10)
+        pestanas.add(lista, text="Tomar lista")
+        pestanas.add(archivo, text="Guardar y abrir")
+        pestanas.add(ayuda, text="Ayuda")
+
+        self.armar_lista(lista)
+        self.armar_archivo(archivo)
+        self.armar_ayuda(ayuda)
+
+    # --- Pestaña 1: tomar lista ---
+    def armar_lista(self, marco):
+        arriba = ttk.Frame(marco)
+        arriba.pack(fill="x")
+        self.entrada = ttk.Entry(arriba, font=("Arial", 12))
+        self.entrada.pack(side="left", fill="x", expand=True)
+        self.entrada.bind("<Return>", self.agregar)
+        ttk.Button(arriba, text="Agregar", command=self.agregar).pack(side="left", padx=5)
+
+        self.tabla = ttk.Treeview(marco, columns=("nombre", "hora"), show="headings", height=10)
+        self.tabla.heading("nombre", text="Nombre")
+        self.tabla.heading("hora", text="Llegó")
+        self.tabla.column("hora", width=80, anchor="center")
+        self.tabla.pack(fill="both", expand=True, pady=10)
+
+        abajo = ttk.Frame(marco)
+        abajo.pack(fill="x")
+        self.contador = ttk.Label(abajo, text="Presentes: 0")
+        self.contador.pack(side="left")
+        ttk.Button(abajo, text="Quitar el elegido", command=self.quitar).pack(side="right")
+
+    def agregar(self, evento=None):
+        nombre = self.entrada.get().strip()
+        if nombre == "":
+            messagebox.showwarning("Falta el nombre", "Primero escribí un nombre.")
+            return
+        hora = datetime.now().strftime("%H:%M")
+        self.tabla.insert("", tk.END, values=(nombre, hora))
+        self.entrada.delete(0, tk.END)
+        self.actualizar_contador()
+
+    def quitar(self):
+        for fila in self.tabla.selection():
+            self.tabla.delete(fila)
+        self.actualizar_contador()
+
+    def actualizar_contador(self):
+        cantidad = len(self.tabla.get_children())
+        self.contador.config(text=f"Presentes: {cantidad}")
+
+    # --- Pestaña 2: guardar y abrir ---
+    def armar_archivo(self, marco):
+        ttk.Label(marco, text="La lista se guarda en un archivo CSV, que abre Excel.").pack(pady=10)
+        ttk.Button(marco, text="Guardar la lista…", command=self.guardar).pack(pady=5)
+        ttk.Button(marco, text="Abrir una lista…", command=self.abrir).pack(pady=5)
+
+    def guardar(self):
+        ruta = filedialog.asksaveasfilename(
+            defaultextension=".csv",
+            initialfile=f"presentes-{datetime.now().strftime('%Y-%m-%d')}.csv",
+            filetypes=[("Planilla CSV", "*.csv")],
+        )
+        if ruta == "":
+            return
+        with open(ruta, "w", newline="", encoding="utf-8-sig") as archivo:
+            escritor = csv.writer(archivo, delimiter=";")
+            escritor.writerow(["nombre", "hora"])
+            for fila in self.tabla.get_children():
+                escritor.writerow(self.tabla.item(fila, "values"))
+        messagebox.showinfo("Listo", "La lista quedó guardada.")
+
+    def abrir(self):
+        ruta = filedialog.askopenfilename(filetypes=[("Planilla CSV", "*.csv")])
+        if ruta == "":
+            return
+        for fila in self.tabla.get_children():
+            self.tabla.delete(fila)
+        with open(ruta, newline="", encoding="utf-8-sig") as archivo:
+            lector = csv.reader(archivo, delimiter=";")
+            next(lector)
+            for nombre, hora in lector:
+                self.tabla.insert("", tk.END, values=(nombre, hora))
+        self.actualizar_contador()
+
+    # --- Pestaña 3: ayuda ---
+    def armar_ayuda(self, marco):
+        texto = (
+            "1. En «Tomar lista», escribí el nombre y tocá Agregar (o Enter).\n\n"
+            "2. Para sacar a alguien, elegilo en la tabla y tocá «Quitar el elegido».\n\n"
+            "3. Al terminar, en «Guardar y abrir» guardá la lista en un archivo."
+        )
+        ttk.Label(marco, text=texto, wraplength=400, justify="left").pack(anchor="w")
+
+
+ventana = tk.Tk()
+Presentes(ventana)
+ventana.mainloop()
+```
+
+Ejecutalo y probá todo: agregá tres nombres (con el botón y con Enter), quitá uno, guardá la lista,
+cerrá el programa, volvé a abrirlo y abrí la lista que guardaste.
+
+Lo que conviene mirar con atención:
+
+- **`def agregar(self, evento=None)`**: el botón llama a `agregar()` sin nada, y la tecla Enter la
+  llama pasándole el **evento**. Con `evento=None`, la misma función sirve para los dos.
+- **`self.entrada`, `self.tabla`, `self.contador`** llevan `self.` porque se usan en otros
+  métodos. `arriba` y `abajo` no: solo sirven para acomodar, adentro de `armar_lista`.
+- **`pack(side="left")`** pone los widgets uno al lado del otro, en vez de uno abajo del otro.
+- **`next(lector)`** saltea la primera fila del CSV, la de los títulos.
+
+<OpcionMultiple titulo="Chequeo: el evento" opciones={[
+  { texto: "Al tocar el botón anda, pero al apretar Enter da error: la función recibe un dato (el evento) que no esperaba.", correcta: true, explicacion: "Exacto. bind siempre le pasa el evento a la función. Sin un parámetro para recibirlo, Python avisa que le llegó un argumento de más. Con evento=None, el botón (que no pasa nada) y Enter (que pasa el evento) usan la misma función." },
+  { texto: "Anda igual: Enter no le pasa nada a la función.", explicacion: "Sí le pasa algo: bind siempre le manda el evento (qué tecla, en qué widget). Por eso hace falta el parámetro." },
+  { texto: "Deja de andar el botón, pero Enter sigue andando.", explicacion: "Es al revés: el botón llama a la función sin nada, así que con agregar(self) anda. El que falla es Enter, que manda el evento." },
+]}>
+¿Qué pasaría si dejaras `def agregar(self):`, sin el `evento=None`?
+</OpcionMultiple>
+
+## El .exe: tu programa con doble clic
+
+Ahora lo convertimos en un archivo `.exe`. Para eso está **PyInstaller**: junta tu programa,
+Python y todo lo que usa en un solo archivo.
+
+### 1. Instalar PyInstaller
+
+En la terminal de VS Code (hace falta internet, una sola vez):
+
+```
+py -m pip install pyinstaller
+```
+
+### 2. Armar el .exe
+
+En la misma carpeta donde está `presentes.py`:
+
+```
+py -m PyInstaller --onefile --windowed --name Presentes presentes.py
+```
+
+| Opción | Qué hace |
+|---|---|
+| `--onefile` | Todo en **un solo archivo** `.exe`, fácil de pasar |
+| `--windowed` | Que **no** se abra la ventana negra de la terminal atrás de tu programa |
+| `--name Presentes` | El nombre del `.exe` |
+
+Tarda unos segundos (en una compu del CFP, puede llegar a un minuto). Cuando termina, dice
+`Build complete!`.
+
+### 3. Dónde quedó
+
+En tu carpeta aparecen cosas nuevas:
+
+- **`dist/Presentes.exe`**: tu programa. **Es lo único que te llevás.** Pesa unos 11 MB.
+- `build/` y `Presentes.spec`: lo que usó PyInstaller para armarlo. Se pueden borrar.
+
+Abrí la carpeta `dist` desde el explorador de Windows y hacé **doble clic** en `Presentes.exe`.
+Copialo al escritorio, a un pendrive o pasalo por WhatsApp o Drive (comprimido en `.zip`, porque
+muchos lugares no dejan mandar un `.exe` suelto).
+
+:::caution[Windows puede desconfiar la primera vez]
+Como tu programa es nuevo y no tiene una firma digital (las que pagan las empresas), Windows puede
+mostrar **"Windows protegió su PC"**. No es un virus: es que no lo conoce. Tocá **Más
+información** y después **Ejecutar de todas formas**. Algunos antivirus también lo frenan la
+primera vez por el mismo motivo.
+:::
+
+:::note[Si algo no sale]
+- **`py` no se reconoce:** probá con `python` en vez de `py`.
+- **`No module named PyInstaller`:** se instaló en otro Python. Volvé a instalarlo con el mismo
+  comando que usás para armar (`py -m pip ...` y `py -m PyInstaller ...`).
+- **Cambiaste el programa y el .exe sigue igual:** el .exe es una **copia** de cómo estaba tu
+  código cuando lo armaste. Después de cada cambio, volvé a correr el comando del paso 2.
+- **El .exe anda en Windows nada más.** Para una Mac o Linux, se arma en esa compu.
+:::
+
+### Un ícono propio (opcional)
+
+Si tenés una imagen `.ico` (hay páginas que convierten una imagen `.png` en `.ico`), ponela en la
+carpeta y sumá `--icon`:
+
+```
+py -m PyInstaller --onefile --windowed --name Presentes --icon icono.ico presentes.py
+```
+
+<OpcionMultiple titulo="Chequeo: qué te llevás" opciones={[
+  { texto: "Solo dist/Presentes.exe: adentro ya van Python, Tkinter y tu código.", correcta: true, explicacion: "Exacto. Con --onefile todo queda en ese archivo. La otra compu no necesita Python, ni VS Code, ni tu presentes.py." },
+  { texto: "El .exe y también presentes.py, si no no anda.", explicacion: "Tu código ya va adentro del .exe. presentes.py lo guardás vos, para seguir cambiándolo, pero la otra compu no lo necesita." },
+  { texto: "Toda la carpeta, con build y el .spec.", explicacion: "build y el .spec son de PyInstaller, para armarlo. El que lo usa solo necesita el .exe." },
+]}>
+Querés usar tu programa en la compu de la preceptoría, que no tiene Python. ¿Qué le copiás?
+</OpcionMultiple>
+
+## Tu propio programa
+
+Con esto tenés todo lo que tiene el Bot SiGeS por fuera: ventanas, pestañas, una tabla, elegir un
+archivo y un `.exe` para entregar. Lo que cambia de un programa a otro es **lo que hace adentro**.
+
+Pensá en algo que **vos** necesites, y armalo con la misma forma:
+
+- **Tu emprendimiento:** una lista de precios con una pestaña para cargar productos y otra para
+  calcular un pedido (cantidad por precio, y el total).
+- **Turnos:** nombre, día y hora; una pestaña con los turnos de hoy.
+- **Stock:** qué hay, cuánto queda, y que avise cuando algo baja de cierta cantidad.
+- **Gastos de la casa:** cargar gastos con su categoría y ver cuánto se fue en cada una.
+- **Recrear el Bot SiGeS:** la ventana con la planilla de inscriptos, como en la clase del
+  <a href={b + 'clases/bot-siges/'}>Bot SiGeS</a>.
+
+Andá por partes, como siempre: primero la ventana con las pestañas vacías, después una pestaña que
+ande, después guardar, y el `.exe` al final.
+
+<details>
+<summary>💡 Pista: ¿por dónde empiezo?</summary>
+
+Antes de escribir código: ¿cuántas pestañas va a tener tu programa, y qué hace la persona en cada
+una? Si lo dibujás en un papel, ¿qué widgets ves en cada pestaña?
+
+</details>
+
+<details>
+<summary>💡 Pista: ¿qué columnas tiene mi tabla?</summary>
+
+Si tu programa guardara todo en una planilla de Excel, ¿qué títulos tendría arriba cada columna?
+Esas son las `columns` de tu `Treeview` y la primera fila de tu CSV.
+
+</details>
+
+## Para llevar
+
+```python
+from tkinter import ttk, filedialog
+
+pestanas = ttk.Notebook(ventana)                  # las pestañas
+pestanas.pack(fill="both", expand=True)
+hoja = ttk.Frame(pestanas, padding=10)            # cada pestaña es un marco
+pestanas.add(hoja, text="Título")
+ttk.Button(hoja, text="OK").pack()                # los widgets van adentro de su marco
+
+tabla = ttk.Treeview(hoja, columns=("a", "b"), show="headings")
+tabla.heading("a", text="Columna A")
+tabla.insert("", tk.END, values=("1", "2"))       # agregar una fila
+tabla.get_children()                              # todas las filas
+tabla.item(fila, "values")                        # los datos de una fila
+tabla.selection()                                 # las filas elegidas
+
+ruta = filedialog.asksaveasfilename(defaultextension=".csv")   # "" si cancela
+ruta = filedialog.askopenfilename()
+```
+
+```
+py -m pip install pyinstaller
+py -m PyInstaller --onefile --windowed --name MiPrograma programa.py
+```
+
+- `ttk` se ve como Windows; los colores los pone el sistema.
+- Cada pestaña es un `ttk.Frame`, y sus widgets se crean **adentro** de ese marco.
+- CSV para Excel en castellano: `delimiter=";"` y `encoding="utf-8-sig"`.
+- El `.exe` queda en **`dist/`**, lleva Python adentro y hay que **volver a armarlo** después de
+  cada cambio.
